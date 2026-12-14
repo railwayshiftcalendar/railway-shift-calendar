@@ -1,0 +1,50 @@
+{
+  "id": "/",
+  "name": "Railway Shift Calendar & OT",
+  "short_name": "Railway Shift Calendar",
+  "description": "Railway Shift Calendar - Apni duty, shift, OT aur calendar dekho",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#ffffff",
+  "theme_color": "#1a73e8",
+  "orientation": "portrait",
+  "lang": "hi",
+  "dir": "ltr",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/railway-calendar.png",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Railway Shift Calendar"
+    },
+    {
+      "src": "/railway-overtime.png",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Railway Overtime Calculator"
+    }
+  ]
+}
