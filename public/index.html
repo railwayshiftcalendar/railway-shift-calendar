@@ -12,9 +12,9 @@
   <title>Railway Shift Calendar</title>
 
   <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
   <script>try{if(localStorage.getItem('rsc_theme')==='dark'){document.documentElement.classList.add('dark');}}catch(e){}</script>
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -105,26 +105,60 @@
   </style>
 <style id="dark-css">
 html.dark{color-scheme:dark}
-html.dark body{background:#0b1220!important;color:#e2e8f0}
-html.dark .bg-white{background-color:#162033!important}
-html.dark .bg-slate-50,html.dark [class*="bg-slate-50/"]{background-color:#1b2740!important}
-html.dark .bg-slate-100{background-color:#1f2c47!important}
-html.dark .bg-slate-200{background-color:#2a3a5a!important}
-html.dark .bg-indigo-50,html.dark .bg-indigo-100,html.dark .bg-emerald-50,html.dark .bg-emerald-100,html.dark .bg-amber-50,html.dark .bg-amber-100,html.dark .bg-rose-50,html.dark .bg-rose-100,html.dark .bg-sky-50,html.dark .bg-violet-50,html.dark .bg-teal-50{background-color:#1e2a45!important}
-html.dark .border-slate-100,html.dark .border-slate-200,html.dark .border-slate-300,html.dark .border-indigo-200,html.dark .border-emerald-200,html.dark .border-amber-200,html.dark .border-rose-200{border-color:#2e3d5c!important}
-html.dark .divide-slate-200>*{border-color:#2e3d5c!important}
-html.dark .text-slate-900,html.dark .text-slate-800,html.dark .text-slate-700,html.dark .text-indigo-950,html.dark .text-emerald-950,html.dark .text-amber-950,html.dark .text-indigo-900,html.dark .text-emerald-900,html.dark .text-amber-900{color:#e5e9f2!important}
-html.dark .text-slate-600,html.dark .text-slate-500{color:#aab4c8!important}
-html.dark .text-slate-400,html.dark .text-slate-300{color:#8591a8!important}
-html.dark .text-indigo-700,html.dark .text-indigo-600{color:#a5b4fc!important}
-html.dark .text-emerald-700,html.dark .text-emerald-600{color:#6ee7b7!important}
-html.dark .text-amber-700,html.dark .text-amber-600{color:#fcd34d!important}
-html.dark .text-rose-600,html.dark .text-rose-700{color:#fda4af!important}
-html.dark input,html.dark select,html.dark textarea{background-color:#0f1a2e!important;color:#e5e9f2!important;border-color:#33466a!important}
-html.dark .hover\:bg-slate-100:hover,html.dark .hover\:bg-indigo-50\/50:hover{background-color:#22314f!important}
+html.dark body{background:#090d16!important;color:#f1f5f9}
+html.dark header,html.dark #rsc-bottom-nav{background-color:#0f172a!important;border-color:#1e293b!important}
+html.dark .bg-white,html.dark .bg-white\/80{background-color:#111827!important}
+html.dark .bg-slate-50,html.dark [class*="bg-slate-50/"]{background-color:#182234!important}
+html.dark .bg-slate-100{background-color:#1e293b!important}
+html.dark .bg-slate-200{background-color:#26334d!important}
+html.dark .bg-slate-300{background-color:#334155!important}
+html.dark .from-indigo-50,html.dark [class*="from-indigo-50/"]{--tw-gradient-from:#172036!important}
+html.dark #home-today-card{background:linear-gradient(135deg,rgba(99,102,241,0.18),#111827,rgba(139,92,246,0.16))!important}
+html.dark .bg-indigo-50,html.dark [class*="bg-indigo-50/"],html.dark .bg-indigo-100,html.dark [class*="bg-indigo-100/"],html.dark .bg-violet-50,html.dark .bg-violet-100{background-color:rgba(99,102,241,0.16)!important}
+html.dark .bg-indigo-200,html.dark .bg-violet-200{background-color:rgba(99,102,241,0.28)!important}
+html.dark .bg-emerald-50,html.dark [class*="bg-emerald-50/"],html.dark .bg-emerald-100,html.dark [class*="bg-emerald-100/"],html.dark .bg-teal-50,html.dark .bg-teal-100{background-color:rgba(16,185,129,0.16)!important}
+html.dark .bg-emerald-200,html.dark .bg-teal-200{background-color:rgba(16,185,129,0.28)!important}
+html.dark .bg-amber-50,html.dark [class*="bg-amber-50/"],html.dark .bg-amber-100,html.dark .bg-orange-50,html.dark .bg-orange-100{background-color:rgba(245,158,11,0.16)!important}
+html.dark .bg-amber-200{background-color:rgba(245,158,11,0.28)!important}
+html.dark .bg-rose-50,html.dark .bg-rose-100,html.dark .bg-red-50,html.dark .bg-red-100{background-color:rgba(244,63,94,0.16)!important}
+html.dark .bg-rose-200{background-color:rgba(244,63,94,0.28)!important}
+html.dark .bg-sky-50,html.dark .bg-sky-100,html.dark .bg-cyan-50,html.dark .bg-blue-50,html.dark .bg-blue-100{background-color:rgba(14,165,233,0.16)!important}
+html.dark .bg-sky-200{background-color:rgba(14,165,233,0.28)!important}
+html.dark .bg-fuchsia-50,html.dark .bg-fuchsia-100,html.dark .bg-purple-50,html.dark .bg-purple-100{background-color:rgba(168,85,247,0.16)!important}
+html.dark .bg-purple-200,html.dark [class*="bg-purple-200/"],html.dark .bg-fuchsia-200{background-color:rgba(168,85,247,0.28)!important}
+html.dark .border-slate-100,html.dark .border-slate-200,html.dark .border-slate-300{border-color:#293548!important}
+html.dark .border-indigo-200,html.dark .border-violet-200{border-color:rgba(129,140,248,0.35)!important}
+html.dark .border-emerald-200,html.dark .border-emerald-300,html.dark .border-teal-200{border-color:rgba(52,211,153,0.35)!important}
+html.dark .border-amber-200,html.dark .border-orange-200{border-color:rgba(251,191,36,0.35)!important}
+html.dark .border-rose-200,html.dark .border-red-200{border-color:rgba(251,113,133,0.35)!important}
+html.dark .border-sky-200,html.dark .border-blue-200{border-color:rgba(56,189,248,0.35)!important}
+html.dark .border-fuchsia-200,html.dark .border-purple-200{border-color:rgba(192,132,252,0.35)!important}
+html.dark .divide-slate-100>*,html.dark .divide-slate-200>*{border-color:#1e293b!important}
+html.dark .text-slate-950,html.dark .text-slate-900,html.dark .text-slate-800,html.dark .text-slate-700,html.dark .text-indigo-950,html.dark .text-indigo-900,html.dark .text-emerald-950,html.dark .text-emerald-900,html.dark .text-amber-950,html.dark .text-amber-900,html.dark .text-violet-900,html.dark .text-purple-900,html.dark .text-rose-950,html.dark .text-rose-900,html.dark .text-sky-900,html.dark .text-orange-900,html.dark .text-teal-900{color:#f8fafc!important}
+html.dark .text-slate-600,html.dark .text-slate-500{color:#cbd5e1!important}
+html.dark .text-slate-400,html.dark .text-slate-300{color:#94a3b8!important}
+html.dark .text-indigo-800,html.dark .text-indigo-700,html.dark .text-indigo-600,html.dark .text-violet-700{color:#a5b4fc!important}
+html.dark .text-emerald-800,html.dark .text-emerald-700,html.dark .text-emerald-600,html.dark .text-teal-800,html.dark .text-teal-700{color:#6ee7b7!important}
+html.dark .text-amber-800,html.dark .text-amber-700,html.dark .text-amber-600,html.dark .text-orange-700{color:#fcd34d!important}
+html.dark .text-rose-800,html.dark .text-rose-700,html.dark .text-rose-600,html.dark .text-rose-500,html.dark .text-red-700{color:#fda4af!important}
+html.dark .text-sky-800,html.dark .text-sky-700,html.dark .text-sky-600,html.dark .text-blue-700{color:#7dd3fc!important}
+html.dark .text-fuchsia-800,html.dark .text-fuchsia-700,html.dark .text-purple-800,html.dark .text-purple-700{color:#e9d5ff!important}
+html.dark input,html.dark select,html.dark textarea{background-color:#0b1120!important;color:#f8fafc!important;border-color:#334155!important}
+html.dark input::placeholder,html.dark textarea::placeholder{color:#94a3b8!important}
+html.dark .hover\:bg-slate-50:hover,html.dark .hover\:bg-slate-100:hover,html.dark .hover\:bg-indigo-50:hover,html.dark .hover\:bg-indigo-50\/50:hover{background-color:#1e293b!important}
+html.dark .rsc-quick{background:#111827!important;color:#f1f5f9!important;border:1px solid #263248!important;box-shadow:0 3px 10px rgba(0,0,0,0.35)!important}
+html.dark .rsc-quick i{background:rgba(168,85,247,0.25)!important;color:#f3e8ff!important}
+html.dark #calendar-grid [data-iso]{background:#111827!important;border-color:#263248!important}
+html.dark #calendar-grid [data-iso] .rsc-date{color:#f8fafc!important}
+html.dark #calendar-grid [data-iso] .rsc-plus{color:#64748b!important}
+html.dark #calendar-grid [data-iso].rsc-today{background:rgba(99,102,241,0.22)!important;border:2px solid #818cf8!important;box-shadow:0 0 12px rgba(129,140,248,0.28)!important}
+html.dark #calendar-grid [data-iso].rsc-today .rsc-date{background:#6366f1!important;color:#ffffff!important}
+html.dark #calendar-grid [data-iso].rsc-today .rsc-plus{color:#a5b4fc!important}
+html.dark .sel-cell{background:rgba(99,102,241,0.28)!important;outline-color:#818cf8!important}
 html.dark #print-preview-modal .bg-white{background-color:#fff!important}
 html.dark #print-preview-modal .bg-white *:not([class*="text-white"]):not([class*="text-indigo"]):not([class*="text-emerald"]){color:#000!important}
 html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .bg-white select{background-color:#fff!important}
+html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.55),rgba(15,23,42,0.95))!important;border-color:#4338ca!important}
 </style>
 
 <style id="rsc-redesign-css">
@@ -133,11 +167,12 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
 #calendar-grid [data-iso]{aspect-ratio:3/4.25;min-height:0!important;padding:5px!important;border-radius:10px;margin:0;background:#f8fafc;border:1px solid #e2e8f0!important;justify-content:space-between;overflow:hidden;position:relative}
 #calendar-grid [data-iso] .rsc-date{font-size:14px;font-weight:700;line-height:1.1;color:#111827}
 #calendar-grid [data-iso] .rsc-plus{margin:auto;color:#94a3b8;font-size:16px;font-weight:600;line-height:1}
-#calendar-grid [data-iso] .rsc-ot-tag{position:absolute;top:4px;right:4px;background:#e11d48;color:#fff;font-size:8px;font-weight:800;padding:1px 4px;border-radius:999px;line-height:1.2}
+#calendar-grid [data-iso] .rsc-cell-bottom{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+#calendar-grid [data-iso] .rsc-ot-tag{position:static;background:#e11d48;color:#fff;font-size:8px;font-weight:800;padding:1px 5px;border-radius:999px;line-height:1.2;align-self:flex-end}
 #calendar-grid [data-iso] .rsc-shift{display:block;width:100%;margin-top:auto;border-radius:6px;padding:3px 2px;text-align:center;color:white;font-weight:800;font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#calendar-grid [data-iso].rsc-today{background:#4f46e5!important;border-color:#4338ca!important;box-shadow:0 4px 10px rgba(79,70,229,0.28)}
-#calendar-grid [data-iso].rsc-today .rsc-date,#calendar-grid [data-iso].rsc-today .rsc-plus{color:#ffffff!important}
-#calendar-grid [data-iso].rsc-today .rsc-shift{background:#ffffff!important;color:#4338ca!important}
+#calendar-grid [data-iso].rsc-today{background:#eef2ff!important;border:2px solid #4f46e5!important;box-shadow:0 2px 10px rgba(79,70,229,0.18)}
+#calendar-grid [data-iso].rsc-today .rsc-date{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:999px;background:#4f46e5;color:#ffffff!important}
+#calendar-grid [data-iso].rsc-today .rsc-plus{color:#4f46e5!important}
 #calendar-grid [data-outside="1"]{opacity:.32;filter:blur(1px);pointer-events:none;background:#f1f5f9!important;border-color:transparent!important}
 #calendar-grid [data-iso].sel-cell{outline:3px solid #4f46e5!important;outline-offset:-2px}
 #page-home .rsc-kpi{border-radius:16px;padding:10px 12px;min-height:76px;border:1px solid}
@@ -169,7 +204,7 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
   <div id="pv-fixed" class="hidden fixed bottom-2 inset-x-0 z-[210] text-center no-print"><button type="button" onclick="document.getElementById('privacy-modal').classList.remove('hidden')" class="text-xs text-white underline">Privacy Policy</button></div>
   <div id="auth-overlay" class="hidden fixed inset-0 z-[200] bg-indigo-950 flex items-center justify-center p-4 no-print">
     <div id="au-form" class="bg-white rounded-2xl w-full max-w-sm p-6 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-3"><img src="/icon-192.png" alt="" class="w-12 h-12 rounded-xl" onerror="this.style.display='none'"><h2 class="text-xl font-extrabold text-indigo-950">Railway Shift Calendar</h2></div><button type="button" onclick="hideAuth()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">← Back</button></div>
+      <div class="flex items-center justify-between gap-2"><div class="flex items-center gap-3"><img src="/icon-192.png?v=2" alt="" class="w-12 h-12 rounded-xl" onerror="this.style.display='none'"><h2 class="text-xl font-extrabold text-indigo-950">Railway Shift Calendar</h2></div><button type="button" onclick="hideAuth()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold shrink-0">← Back</button></div>
       <p class="text-sm font-bold text-slate-600">Login / Sign up</p>
       <div id="auth-lock-notice" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-950 flex items-start gap-2">
         <i class="fa-solid fa-lock text-amber-600 mt-0.5 shrink-0"></i>
@@ -211,6 +246,13 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
         <button type="button" onclick="$('quick-ot-modal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
       <div id="qot-shift-box" class="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-2 text-xs font-bold text-indigo-950"></div>
+      <div id="qot-target-wrap" class="hidden rounded-xl border border-violet-200 bg-violet-50/80 p-2.5">
+        <label class="block text-[11px] font-extrabold text-violet-900 mb-1">Extra OT Kis Shift Me Lagana Hai?</label>
+        <select id="qot-target" class="w-full rounded-lg border border-violet-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800">
+          <option value="p1">1st Shift (Part 1)</option>
+          <option value="p2">2nd Shift (Part 2)</option>
+        </select>
+      </div>
       <div>
         <div class="text-[11px] font-bold text-slate-500 uppercase mb-1.5">Quick Extra Hours</div>
         <div class="grid grid-cols-3 gap-2">
@@ -254,7 +296,7 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
   <header class="bg-indigo-950 text-white sticky top-0 z-30 shadow-md no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <img src="/icon-192.png" alt="Railway Shift Calendar" class="w-9 h-9 rounded-xl object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+        <img src="/icon-192.png?v=2" alt="Railway Shift Calendar" class="w-9 h-9 rounded-xl object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
         <div class="w-9 h-9 rounded-xl bg-indigo-600 items-center justify-center border border-indigo-400/30" style="display:none">
           <i class="fa-solid fa-calendar-check text-white text-base"></i>
         </div>
@@ -419,6 +461,16 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
   </div>
   <div id="home-today-name" class="text-base font-extrabold pl-6 text-slate-900">No duty marked today</div>
   <div id="home-today-time" class="text-xs font-bold font-mono pl-6 text-slate-600 hidden"></div>
+ </div>
+ <div id="home-help-banner" class="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-sky-50 px-3.5 py-2.5 shadow-xs flex items-start justify-between gap-2.5">
+  <div class="flex items-start gap-2.5 min-w-0">
+   <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs"><i class="fa-solid fa-headset text-sm"></i></div>
+   <div class="min-w-0">
+    <div class="text-xs font-extrabold text-slate-900">Koi madad ya sujhav chahiye?</div>
+    <p class="text-[11px] text-slate-600 leading-snug mt-0.5">Duty lagane, OT bharne ya kisi bhi feature me koi dikkat ho toh <button type="button" onclick="switchTab('contact')" class="font-extrabold text-indigo-700 underline underline-offset-2">Contact Us</button> me hamein batayein.</p>
+   </div>
+  </div>
+  <button type="button" onclick="dismissHomeHelpBanner()" aria-label="Close" class="w-6 h-6 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center shrink-0 text-xs font-bold">✕</button>
  </div>
  <div><h2 class="text-sm font-extrabold mb-1.5 text-slate-800">This Month Summary</h2>
   <div class="grid grid-cols-2 gap-2">
@@ -1144,6 +1196,13 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
               </div>
             </div>
 
+            <div id="drawer-ext-target-wrap" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 p-2.5">
+              <label class="block text-[11px] font-extrabold text-indigo-900 mb-1">Extra Duty Kis Shift Me Lagani Hai?</label>
+              <select id="drawer-ext-target" onchange="recalcDrawerHours()" class="w-full rounded-lg border border-indigo-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800">
+                <option value="p1">1st Shift (Part 1)</option>
+                <option value="p2">2nd Shift (Part 2)</option>
+              </select>
+            </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-indigo-700 mb-1">Extra OT From</label>
@@ -1165,6 +1224,7 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
               </div>
             </div>
 
+
             <div>
               <span class="block text-[11px] font-semibold text-slate-500 mb-1.5">Quick +Extra OT:</span>
               <div class="flex flex-wrap gap-1.5">
@@ -1182,13 +1242,19 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
           </div>
 
           <!-- Reason / Remark -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Reason / Remark</label>
-            <input type="text" id="drawer-remark" placeholder="e.g. Attended mega block" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
-            <div class="flex flex-wrap gap-1 mt-1.5">
-              <button type="button" onclick="document.getElementById('drawer-remark').value='Attended mega block'" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Mega block</button>
-              <button type="button" onclick="document.getElementById('drawer-remark').value='Preparatory work'" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Preparatory work</button>
-              <button type="button" onclick="document.getElementById('drawer-remark').value='Acute staff position'" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Acute staff</button>
+          <div class="space-y-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Reason / Remark <span class="text-[10px] font-normal text-slate-400">(1, 2, 3 ya Enter se alag line)</span></label>
+              <textarea id="drawer-remark" rows="2" placeholder="e.g. 1. Mega block, 2. Signal work" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm resize-y"></textarea>
+              <div class="flex flex-wrap gap-1 mt-1.5">
+                <button type="button" onclick="document.getElementById('drawer-remark').value='Attended mega block'" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Mega block</button>
+                <button type="button" onclick="document.getElementById('drawer-remark').value='Preparatory work'" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Preparatory work</button>
+                <button type="button" onclick="document.getElementById('drawer-remark').value='Acute staff position'" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Acute staff</button>
+              </div>
+            </div>
+            <div id="drawer-remark2-wrap" class="hidden">
+              <label class="block text-xs font-semibold text-violet-700 mb-1">2nd Duty Remark (Split Row 2)</label>
+              <textarea id="drawer-remark2" rows="2" placeholder="2nd shift ka alag remark..." class="w-full rounded-xl border border-violet-300 bg-violet-50/40 px-3 py-2 text-sm resize-y"></textarea>
             </div>
           </div>
         </div>
@@ -1605,6 +1671,7 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
         billUnit: ''
       },
       rosterConfig: { mode: 'fixed', fixedFrom: '08:00', fixedTo: '17:00', restDay: '0', cycleStart: '', mDays: 6, eDays: 6, nDays: 6, rDays: 1, restAfterEach: true, cyclePattern: '6M 1R 6E 1R 6N 1R' },
+      notifConfig: { enabled: false, fcmToken: '', lastCat: '' },
       calcSettings: {
         basic: 0,
         da: 63,
@@ -1635,7 +1702,8 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
             otSettings: { ...appState.otSettings, ...(parsed.otSettings || {}) },
             empDetails: { ...appState.empDetails, ...(parsed.empDetails || {}) },
             calcSettings: { ...appState.calcSettings, ...(parsed.calcSettings || {}) },
-            rosterConfig: { ...appState.rosterConfig, ...(parsed.rosterConfig || {}) }
+            rosterConfig: { ...appState.rosterConfig, ...(parsed.rosterConfig || {}) },
+            notifConfig: { ...appState.notifConfig, ...(parsed.notifConfig || {}) }
           };
           if (!Array.isArray(appState.presets) || !appState.presets.length) {
             appState.presets = [...DEFAULT_PRESETS];
@@ -2205,17 +2273,21 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
         document.getElementById('drawer-ext-to').value = existing.extTo || '';
         document.getElementById('drawer-p2-from').value = existing.p2From || '';
         document.getElementById('drawer-p2-to').value = existing.p2To || '';
+        if (document.getElementById('drawer-ext-target')) document.getElementById('drawer-ext-target').value = existing.extTarget || 'p1';
         document.getElementById('drawer-remark').value = existing.remark || '';
+        if (document.getElementById('drawer-remark2')) document.getElementById('drawer-remark2').value = existing.remark2 || '';
       } else {
         const def = appState.presets[0];
         applyPresetToDrawer(def);
         window._drawerRosOverride = false;
+        if (document.getElementById('drawer-ext-target')) document.getElementById('drawer-ext-target').value = 'p1';
         const autoRosNew = getRosterForDate(iso);
         if (autoRosNew) {
           document.getElementById('drawer-ros-from').value = autoRosNew.type === 'rest' ? 'REST' : autoRosNew.from;
           document.getElementById('drawer-ros-to').value = autoRosNew.type === 'rest' ? '' : autoRosNew.to;
         }
         document.getElementById('drawer-remark').value = '';
+        if (document.getElementById('drawer-remark2')) document.getElementById('drawer-remark2').value = '';
       }
       onDrawerTypeChange();
       recalcDrawerHours();
@@ -2265,21 +2337,43 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
     function addQuickExtraHours(hrs) {
       document.getElementById('drawer-type').value = 'duty';
       onDrawerTypeChange();
-      const rosFrom = document.getElementById('drawer-ros-from').value || '08:00';
-      const rosTo = document.getElementById('drawer-ros-to').value || '16:00';
-      const newActTo = addHoursToTimeStr(rosTo, hrs);
-      document.getElementById('drawer-act-from').value = rosFrom;
-      document.getElementById('drawer-act-to').value = newActTo;
-      document.getElementById('drawer-ext-from').value = rosTo;
-      document.getElementById('drawer-ext-to').value = newActTo;
+      const p2From = document.getElementById('drawer-p2-from')?.value.trim() || '';
+      const p2To = document.getElementById('drawer-p2-to')?.value.trim() || '';
+      const target = document.getElementById('drawer-ext-target')?.value || 'p1';
+      if ((p2From || p2To) && target === 'p2') {
+        const baseTo = p2To || '16:00';
+        const newP2To = addHoursToTimeStr(baseTo, hrs);
+        document.getElementById('drawer-p2-to').value = newP2To;
+        document.getElementById('drawer-ext-from').value = baseTo;
+        document.getElementById('drawer-ext-to').value = newP2To;
+      } else {
+        const rosFrom = document.getElementById('drawer-act-from').value || document.getElementById('drawer-ros-from').value || '08:00';
+        const rosTo = document.getElementById('drawer-ros-to').value || document.getElementById('drawer-act-to').value || '16:00';
+        const newActTo = addHoursToTimeStr(rosTo, hrs);
+        document.getElementById('drawer-act-from').value = rosFrom;
+        document.getElementById('drawer-act-to').value = newActTo;
+        document.getElementById('drawer-ext-from').value = rosTo;
+        document.getElementById('drawer-ext-to').value = newActTo;
+      }
       recalcDrawerHours();
     }
 
     function clearExtraHours() {
-      const rosFrom = document.getElementById('drawer-ros-from').value || '08:00';
-      const rosTo = document.getElementById('drawer-ros-to').value || '16:00';
-      document.getElementById('drawer-act-from').value = rosFrom;
-      document.getElementById('drawer-act-to').value = rosTo;
+      const p2From = document.getElementById('drawer-p2-from')?.value.trim() || '';
+      const p2To = document.getElementById('drawer-p2-to')?.value.trim() || '';
+      const target = document.getElementById('drawer-ext-target')?.value || 'p1';
+      const oldExtF = document.getElementById('drawer-ext-from').value.trim();
+      const oldExtT = document.getElementById('drawer-ext-to').value.trim();
+      if ((p2From || p2To) && target === 'p2') {
+        if (oldExtF && oldExtT && p2To === oldExtT) {
+          document.getElementById('drawer-p2-to').value = oldExtF;
+        }
+      } else {
+        const rosFrom = document.getElementById('drawer-ros-from').value || '08:00';
+        const rosTo = document.getElementById('drawer-ros-to').value || '16:00';
+        document.getElementById('drawer-act-from').value = rosFrom;
+        document.getElementById('drawer-act-to').value = rosTo;
+      }
       document.getElementById('drawer-ext-from').value = '';
       document.getElementById('drawer-ext-to').value = '';
       recalcDrawerHours();
@@ -2299,6 +2393,20 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
         const rosFrom = document.getElementById('drawer-ros-from').value;
         const rosTo = document.getElementById('drawer-ros-to').value;
         mins = (calcDurationMinutes(actFrom, actTo) || calcDurationMinutes(rosFrom, rosTo) || 480) + (calcDurationMinutes(document.getElementById('drawer-p2-from').value, document.getElementById('drawer-p2-to').value) || 0);
+      }
+      const p1F = document.getElementById('drawer-act-from')?.value.trim() || document.getElementById('drawer-ros-from')?.value.trim() || 'Part 1';
+      const p1T = document.getElementById('drawer-act-to')?.value.trim() || document.getElementById('drawer-ros-to')?.value.trim() || '';
+      const p2F = document.getElementById('drawer-p2-from')?.value.trim() || '';
+      const p2T = document.getElementById('drawer-p2-to')?.value.trim() || '';
+      const hasP2Val = type === 'duty' && (Boolean(p2F) || Boolean(p2T));
+      const r2w = document.getElementById('drawer-remark2-wrap');
+      if (r2w) r2w.classList.toggle('hidden', !hasP2Val);
+      const extW = document.getElementById('drawer-ext-target-wrap');
+      const extSel = document.getElementById('drawer-ext-target');
+      if (extW) extW.classList.toggle('hidden', !hasP2Val);
+      if (extSel && extSel.options.length >= 2) {
+        extSel.options[0].textContent = `1st Shift (${p1F}${p1T ? '–' + p1T : ''})`;
+        extSel.options[1].textContent = `2nd Shift (${p2F}${p2T ? '–' + p2T : ''})`;
       }
       document.getElementById('drawer-counted-display').textContent = formatMinutesHHMM(mins);
     }
@@ -2340,9 +2448,11 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
         actTo,
         extFrom,
         extTo,
+        extTarget: (p2From || p2To) ? (document.getElementById('drawer-ext-target')?.value || 'p1') : 'p1',
         countedMinutes,
         extraMinutes,
-        remark: document.getElementById('drawer-remark').value.trim()
+        remark: document.getElementById('drawer-remark').value.trim(),
+        remark2: (p2From || p2To) ? (document.getElementById('drawer-remark2')?.value.trim() || '') : ''
       };
       saveState();
       renderCalendar();
@@ -2812,6 +2922,8 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
         const hrsDec = (countedMins / 60).toFixed(2) + 'h';
         const extraM = e ? Number(e.extraMinutes || 0) : 0;
         const remarkVal = e ? (e.remark || '') : '';
+        const remark2Val = e ? (e.remark2 || '') : '';
+        const isSplit = Boolean(e && e.type === 'duty' && (e.p2From || e.p2To));
         const ddmm = r.ddmmyyyy.slice(0, 5);
 
         const row = document.createElement('div');
@@ -2820,6 +2932,12 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
           ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold text-white" style="background:${e.color || '#059669'}">${esc(e.code)}</span>`
           : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-400">—</span>`;
         const extraPill = extraM > 0 ? `<span class="text-rose-600 font-extrabold text-xs">+${formatMinutesHHMM(extraM)}</span>` : `<span class="text-slate-400 text-xs font-mono">00:00</span>`;
+        const remarkInputsHtml = isSplit
+          ? `<div class="space-y-1.5">
+              <textarea rows="1" onchange="updateRowRemark('${r.iso}', this.value, 1)" placeholder="1st Shift remark (${esc(e.actFrom || '')}–${esc(e.actTo || '')})..." class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 resize-y">${esc(remarkVal)}</textarea>
+              <textarea rows="1" onchange="updateRowRemark('${r.iso}', this.value, 2)" placeholder="2nd Shift remark (${esc(e.p2From || '')}–${esc(e.p2To || '')})..." class="w-full rounded-lg border border-violet-200 bg-violet-50/40 px-2.5 py-1.5 text-xs text-slate-800 resize-y">${esc(remark2Val)}</textarea>
+            </div>`
+          : `<textarea rows="1" onchange="updateRowRemark('${r.iso}', this.value, 1)" placeholder="Optional remark (1, 2, 3 ya Enter)..." class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 resize-y">${esc(remarkVal)}</textarea>`;
 
         row.innerHTML = `
           <div class="flex items-center justify-between gap-2">
@@ -2833,15 +2951,17 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
               <button type="button" onclick="openDateDrawer('${r.iso}')" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 flex items-center justify-center text-xs"><i class="fa-solid fa-pen"></i></button>
             </div>
           </div>
-          <input type="text" value="${remarkVal.replace(/"/g, '&quot;')}" onchange="updateRowRemark('${r.iso}', this.value)" placeholder="Optional remark..." class="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800" />
+          ${remarkInputsHtml}
         `;
         tbody.appendChild(row);
       });
     }
 
-    function updateRowRemark(iso, val) {
+    function updateRowRemark(iso, val, part = 1) {
       if (!appState.entries[iso]) {
-        appState.entries[iso] = { type: 'rest', code: 'REST', color: '#d97706', rosFrom: '', rosTo: '', actFrom: '', actTo: '', extFrom: '', extTo: '', countedMinutes: 0, extraMinutes: 0, remark: val };
+        appState.entries[iso] = { type: 'rest', code: 'REST', color: '#d97706', rosFrom: '', rosTo: '', actFrom: '', actTo: '', extFrom: '', extTo: '', countedMinutes: 0, extraMinutes: 0, remark: val, remark2: '' };
+      } else if (part === 2) {
+        appState.entries[iso].remark2 = val;
       } else {
         appState.entries[iso].remark = val;
       }
@@ -3078,17 +3198,18 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
           const totalMins = getEntryCountedMinutes(en);
           const p1Mins = calcDurationMinutes(en.actFrom, en.actTo) || 0;
           const p2Mins = Math.max(0, totalMins - p1Mins);
-          const [p2ExtF, p2ExtT] = (isRestRoster || p2Mins > 480)
-            ? computeAutoExtra(en.p2From, en.p2To, p2Mins, '', '')
-            : ['', ''];
+          const extToP2 = en.extTarget === 'p2';
+          const [p2ExtF, p2ExtT] = extToP2
+            ? computeAutoExtra(en.p2From, en.p2To, p2Mins, en.extFrom, en.extTo)
+            : ((isRestRoster || p2Mins > 480) ? computeAutoExtra(en.p2From, en.p2To, p2Mins, '', '') : ['', '']);
           expandedRows.push({
             date: r.ddmmyyyy || '',
             rosFrom: '',
             rosTo: '',
             actFrom: en.actFrom || '',
             actTo: en.actTo || '',
-            extFrom: en.extFrom || en.actFrom || '',
-            extTo: en.extTo || en.actTo || '',
+            extFrom: extToP2 ? (isRestRoster ? (en.actFrom || '') : '') : (en.extFrom || en.actFrom || ''),
+            extTo: extToP2 ? (isRestRoster ? (en.actTo || '') : '') : (en.extTo || en.actTo || ''),
             total: formatMinutesHHMM(p1Mins),
             remark: en.remark || en.crNote || ''
           });
@@ -3098,10 +3219,10 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
             rosTo: (autoRos && !en.rosOverride) ? (autoRos.type === 'rest' ? '' : autoRos.to) : (en.p2To || ''),
             actFrom: en.p2From || '',
             actTo: en.p2To || '',
-            extFrom: p2ExtF,
-            extTo: p2ExtT,
+            extFrom: extToP2 ? (en.extFrom || p2ExtF) : p2ExtF,
+            extTo: extToP2 ? (en.extTo || p2ExtT) : p2ExtT,
             total: formatMinutesHHMM(p2Mins),
-            remark: ''
+            remark: en.remark2 || ''
           });
         } else {
           const singleMins = en ? getEntryCountedMinutes(en) : 0;
@@ -3136,7 +3257,7 @@ html.dark #print-preview-modal .bg-white input,html.dark #print-preview-modal .b
           <td style="border: 1px solid #000; padding: 3px 2px;">${row.extFrom}</td>
           <td style="border: 1px solid #000; padding: 3px 2px;">${row.extTo}</td>
           <td style="border: 1px solid #000; padding: 3px 2px; font-weight: 700;">${row.total}</td>
-          <td style="border: 1px solid #000; padding: 3px 4px; text-align: left; word-break: break-word;">${row.remark}</td>
+          <td style="border: 1px solid #000; padding: 3px 4px; text-align: left; word-break: break-word; line-height: 1.35;">${formatRemarkMultilineHtml(row.remark)}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -3408,9 +3529,23 @@ function openQuickOtModal(iso) {
   const preset = appState.presets.find(x => x.code === e.code);
   const rosFrom = e.rosFrom || (preset && preset.from) || '08:00';
   const rosTo = e.rosTo || (preset && preset.to) || '16:00';
+  const isSplit = Boolean(e.p2From || e.p2To);
+  const p2BaseF = e.p2RosFrom || (preset && preset.p2From) || e.p2From || '';
+  const p2BaseT = e.p2RosTo || (preset && preset.p2To) || e.p2To || '';
   const curExtraHrs = e.extraMinutes ? +(e.extraMinutes / 60).toFixed(2) : 0;
   $('qot-date-info').textContent = formatDateDDMMYYYY(iso);
-  $('qot-shift-box').textContent = `${preset ? preset.label : e.code} • Rostered: ${rosFrom} - ${rosTo}`;
+  $('qot-shift-box').textContent = isSplit
+    ? `${preset ? preset.label : e.code} • ${rosFrom}-${rosTo} + ${p2BaseF}-${p2BaseT}`
+    : `${preset ? preset.label : e.code} • Rostered: ${rosFrom} - ${rosTo}`;
+  const tw = $('qot-target-wrap'), ts = $('qot-target');
+  if (tw && ts) {
+    tw.classList.toggle('hidden', !isSplit);
+    if (isSplit) {
+      ts.options[0].textContent = `1st Shift (${rosFrom}–${rosTo})`;
+      ts.options[1].textContent = `2nd Shift (${p2BaseF}–${p2BaseT})`;
+      ts.value = e.extTarget || 'p1';
+    }
+  }
   $('qot-custom-hrs').value = curExtraHrs || '';
   const prev = $('qot-preview');
   if (curExtraHrs > 0) {
@@ -3429,22 +3564,55 @@ function applyQuickOtHours(hrs) {
   const preset = appState.presets.find(x => x.code === e.code);
   const rosFrom = e.rosFrom || (preset && preset.from) || '08:00';
   const rosTo = e.rosTo || (preset && preset.to) || '16:00';
+  const isSplit = Boolean(e.p2From || e.p2To);
+  const target = isSplit ? ($('qot-target')?.value || 'p1') : 'p1';
   const restMins = Number(e.restMinutes ?? (preset ? preset.restMinutes : 0) ?? 0);
   const extraMins = Math.round(h * 60);
-  const newActTo = h > 0 ? addHoursToTimeStr(rosTo, h) : rosTo;
-  const baseMins = Math.max(0, calcDurationMinutes(rosFrom, rosTo) - restMins);
-  e.rosFrom = rosFrom;
-  e.rosTo = rosTo;
-  e.actFrom = rosFrom;
-  e.actTo = newActTo;
-  e.extFrom = h > 0 ? rosTo : '';
-  e.extTo = h > 0 ? newActTo : '';
-  e.extraMinutes = extraMins;
-  e.countedMinutes = baseMins + extraMins;
+  if (isSplit) {
+    const p2BaseF = e.p2RosFrom || (preset && preset.p2From) || e.p2From || '08:00';
+    const p2BaseT = e.p2RosTo || (preset && preset.p2To) || e.p2To || '16:00';
+    e.p2RosFrom = p2BaseF;
+    e.p2RosTo = p2BaseT;
+    e.extTarget = target;
+    const baseP1 = calcDurationMinutes(rosFrom, rosTo);
+    const baseP2 = calcDurationMinutes(p2BaseF, p2BaseT);
+    e.rosFrom = rosFrom;
+    e.rosTo = rosTo;
+    if (target === 'p2') {
+      const newP2To = h > 0 ? addHoursToTimeStr(p2BaseT, h) : p2BaseT;
+      e.actFrom = rosFrom;
+      e.actTo = rosTo;
+      e.p2From = p2BaseF;
+      e.p2To = newP2To;
+      e.extFrom = h > 0 ? p2BaseT : '';
+      e.extTo = h > 0 ? newP2To : '';
+    } else {
+      const newActTo = h > 0 ? addHoursToTimeStr(rosTo, h) : rosTo;
+      e.actFrom = rosFrom;
+      e.actTo = newActTo;
+      e.p2From = p2BaseF;
+      e.p2To = p2BaseT;
+      e.extFrom = h > 0 ? rosTo : '';
+      e.extTo = h > 0 ? newActTo : '';
+    }
+    e.extraMinutes = extraMins;
+    e.countedMinutes = Math.max(0, baseP1 + baseP2 - restMins + extraMins);
+  } else {
+    const newActTo = h > 0 ? addHoursToTimeStr(rosTo, h) : rosTo;
+    const baseMins = Math.max(0, calcDurationMinutes(rosFrom, rosTo) - restMins);
+    e.rosFrom = rosFrom;
+    e.rosTo = rosTo;
+    e.actFrom = rosFrom;
+    e.actTo = newActTo;
+    e.extFrom = h > 0 ? rosTo : '';
+    e.extTo = h > 0 ? newActTo : '';
+    e.extraMinutes = extraMins;
+    e.countedMinutes = baseMins + extraMins;
+  }
   $('qot-custom-hrs').value = h > 0 ? h : '';
   const prev = $('qot-preview');
   if (h > 0) {
-    prev.textContent = `Saved +${h}h OT (${rosTo} - ${newActTo}) • OT Form & Calculator synced`;
+    prev.textContent = `Saved +${h}h OT (${e.extFrom} - ${e.extTo}) • OT Form & Calculator synced`;
     prev.classList.remove('hidden');
   } else {
     prev.textContent = 'Extra OT reset to 0h • OT Form synced';
@@ -3672,47 +3840,31 @@ window.addEventListener('DOMContentLoaded', async () => {
   } catch (e) {}
 });
 </script>
-<div id="sw-update-banner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[95] bg-indigo-950 text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-indigo-400/40 flex items-center gap-3 no-print">
-  <span class="text-xs font-bold">New Update Available</span>
-  <button type="button" id="sw-refresh-btn" class="px-3 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold">Refresh</button>
-</div>
 <script>
+function formatRemarkMultilineHtml(txt) {
+  const s = String(txt || '').trim();
+  if (!s) return '';
+  const parts = s
+    .replace(/\s+(?=\d+[.)]\s)/g, '\n')
+    .split(/\r?\n|\s*,\s*|\s*;\s*/)
+    .map(x => x.trim())
+    .filter(Boolean);
+  return parts.map(x => esc(x)).join('<br>');
+}
+function dismissHomeHelpBanner() {
+  try { localStorage.setItem('rsc_help_banner_closed', '1'); } catch (e) {}
+  document.getElementById('home-help-banner')?.classList.add('hidden');
+}
+(function initHomeHelpBanner() {
+  try {
+    if (localStorage.getItem('rsc_help_banner_closed') === '1') {
+      document.getElementById('home-help-banner')?.classList.add('hidden');
+    }
+  } catch (e) {}
+})();
 if ('serviceWorker' in navigator) {
-  let _swRefreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (_swRefreshing) return;
-    _swRefreshing = true;
-    window.location.reload();
-  });
-  function showSwUpdateBanner(reg) {
-    const b = document.getElementById('sw-update-banner');
-    const btn = document.getElementById('sw-refresh-btn');
-    if (!b || !btn) return;
-    b.classList.remove('hidden');
-    btn.onclick = () => {
-      b.classList.add('hidden');
-      if (reg && reg.waiting) {
-        reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-      } else {
-        window.location.reload();
-      }
-    };
-  }
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').then(reg => {
-      if (reg.waiting && navigator.serviceWorker.controller) {
-        showSwUpdateBanner(reg);
-      }
-      reg.addEventListener('updatefound', () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            showSwUpdateBanner(reg);
-          }
-        });
-      });
-    }).catch(error => console.error('Service Worker registration failed:', error));
+    navigator.serviceWorker.register('/sw.js').catch(error => console.error('Service Worker registration failed:', error));
   });
 }
 </script>
@@ -3910,6 +4062,10 @@ function setLang(l) { LANG = l; try { localStorage.setItem('rsc_lang', l); } cat
   <div class="space-y-2">
    <div class="text-[11px] font-extrabold text-slate-400 tracking-wider uppercase px-1">My Roster Schedule</div>
    <div id="settings-roster-wrap" class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2.5"></div>
+  </div>
+  <div class="space-y-2">
+   <div class="text-[11px] font-extrabold text-slate-400 tracking-wider uppercase px-1">Shift Push Notifications</div>
+   <div id="settings-push-wrap" class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2"></div>
   </div>
   <div class="space-y-2">
    <div class="text-[11px] font-extrabold text-slate-400 tracking-wider uppercase px-1">Support &amp; Info</div>
@@ -4202,7 +4358,7 @@ function renderHomeDashboard(){
    }
   }else{
    title.textContent='No duty marked today';
-   title.style.color='#334155';
+   title.style.color='';
    if(tm){tm.textContent='';tm.classList.add('hidden');}
   }
  }
@@ -4227,8 +4383,8 @@ function renderCalendar(){
   if(e&&!outside&&dIso!==today)cell.style.backgroundColor=color+'18';
   const otHrs=e&&!outside&&e.extraMinutes>0?+(e.extraMinutes/60).toFixed(1):0;
   const otTag=otHrs?`<span class="rsc-ot-tag">+${otHrs}h</span>`:'';
-  const bodyHtml=e&&!outside?`<span class="rsc-shift" style="background:${color}">${esc(label)}</span>`:(!outside?'<span class="rsc-plus">+</span>':'');
-  cell.innerHTML=`<span class="rsc-date ${date.getDay()===0&&dIso!==today?'text-rose-600':''}">${date.getDate()}</span>${otTag}${bodyHtml}`;
+  const bodyHtml=e&&!outside?`<div class="rsc-cell-bottom">${otTag}<span class="rsc-shift" style="background:${color}">${esc(label)}</span></div>`:(!outside?'<span class="rsc-plus">+</span>':'');
+  cell.innerHTML=`<span class="rsc-date ${date.getDay()===0&&dIso!==today?'text-rose-600':''}">${date.getDate()}</span>${bodyHtml}`;
   grid.appendChild(cell);
  }
  const put=(id,v)=>{const x=document.getElementById(id);if(x)x.textContent=v;};put('stat-duty-days',duty);put('stat-total-hours',formatMinutesHHMM(mins));put('stat-leaves',leave);put('stat-rest-cr',restCr);
@@ -4304,7 +4460,7 @@ function saveRosterFromSettings(){
  if(typeof renderOtPage==='function')renderOtPage();
  showToast('Roster Schedule saved ✅');
 }
-function openSettingsDrawer(){_settingsRosterEditing=false;renderSettingsRosterBox();document.getElementById('rsc-settings-backdrop').classList.remove('hidden');document.getElementById('rsc-settings-drawer').classList.remove('translate-x-full');}
+function openSettingsDrawer(){_settingsRosterEditing=false;renderSettingsRosterBox();if(typeof renderSettingsPushBox==='function')renderSettingsPushBox();document.getElementById('rsc-settings-backdrop').classList.remove('hidden');document.getElementById('rsc-settings-drawer').classList.remove('translate-x-full');}
 function closeSettingsDrawer(){document.getElementById('rsc-settings-backdrop').classList.add('hidden');document.getElementById('rsc-settings-drawer').classList.add('translate-x-full');}
 function openProfilePanel(){
  const p=document.getElementById('rsc-profile-panel'),c=document.getElementById('rsc-profile-content');
@@ -6282,5 +6438,163 @@ Neeche diye gaye buttons par tap karein ya apna sawal Hindi/Hinglish me likhein/
   };
 })();
 </script>
+
+<script>
+(function(){
+  const FCM_CFG = {
+    apiKey: "AIzaSyCIUrvFl1SLakU1oLoRxN_fuI_b6QmuPF0",
+    authDomain: "railway-shift-calender.firebaseapp.com",
+    projectId: "railway-shift-calender",
+    storageBucket: "railway-shift-calender.firebasestorage.app",
+    messagingSenderId: "235983272178",
+    appId: "1:235983272178:web:9d180ba169b6d37c61786b"
+  };
+  const FCM_VAPID = "BFg-Mpu97qpasIlmDlsT_mZIlIZ8kZ4mF2ZkiIdDuu92ip8h0qHtW3KRwgM3QDnixKpQeYuo5-bnvALdmwbJB4k";
+  let _fcmLoaded = null;
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector('script[src="' + src + '"]')) return resolve();
+      const s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = resolve; s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  async function getFirebaseMessaging() {
+    if (!_fcmLoaded) {
+      _fcmLoaded = (async () => {
+        await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+        await loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+        if (!firebase.apps.length) firebase.initializeApp(FCM_CFG);
+        const msg = firebase.messaging();
+        msg.onMessage((payload) => {
+          const t = payload?.notification?.title || payload?.data?.title || 'Railway Shift Reminder';
+          const b = payload?.notification?.body || payload?.data?.body || '';
+          if (b) showToast(t + ': ' + b);
+        });
+        return msg;
+      })();
+    }
+    return _fcmLoaded;
+  }
+
+  window.renderSettingsPushBox = function() {
+    const w = $('settings-push-wrap');
+    if (!w) return;
+    const cfg = (typeof appState !== 'undefined' && appState.notifConfig) || {};
+    const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    const on = Boolean(cfg.enabled && cfg.fcmToken && perm === 'granted');
+    w.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-semibold text-slate-800 text-sm flex items-center gap-2"><i class="fa-solid fa-bell text-slate-500"></i><span>Shift Alerts</span></div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Roster ke hisab se shift reminder</div>
+        </div>
+        <button type="button" onclick="toggleShiftPushNotifications()" class="rounded-full bg-slate-200 p-1 flex items-center gap-1 text-xs font-bold shrink-0">
+          <span class="px-2.5 py-1 rounded-full transition ${!on ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">OFF</span>
+          <span class="px-2.5 py-1 rounded-full transition ${on ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-500'}">ON</span>
+        </button>
+      </div>
+      ${perm === 'denied' ? '<div class="text-[11px] font-bold text-rose-600">Browser/Phone settings me Notification permission Blocked hai — use Allow karein.</div>' : ''}`;
+  };
+
+  window.toggleShiftPushNotifications = function() {
+    const cfg = (typeof appState !== 'undefined' && appState.notifConfig) || {};
+    const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    const on = Boolean(cfg.enabled && cfg.fcmToken && perm === 'granted');
+    if (on) return disableShiftPushNotifications();
+    return enableShiftPushNotifications();
+  };
+
+  window.enableShiftPushNotifications = async function() {
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+      return showToast('Is browser me Push Notification support nahi hai');
+    }
+    if (!navigator.onLine) return showToast('Enable karne ke liye internet ON karein');
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        renderSettingsPushBox();
+        return showToast('Notification permission Allow karein');
+      }
+      const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+      await navigator.serviceWorker.ready;
+      const msg = await getFirebaseMessaging();
+      const token = await msg.getToken({ vapidKey: FCM_VAPID, serviceWorkerRegistration: reg });
+      if (!token) return showToast('Token nahi mila — fir try karein');
+      appState.notifConfig = { ...(appState.notifConfig || {}), enabled: true, fcmToken: token };
+      saveState();
+      if (typeof cloudPush === 'function') await cloudPush();
+      renderSettingsPushBox();
+      showToast('Shift Push Notifications ON ho gaye ✅');
+    } catch (e) {
+      console.error('FCM error:', e);
+      showToast('Notification setup me error aaya — fir try karein');
+    }
+  };
+
+  window.disableShiftPushNotifications = async function() {
+    appState.notifConfig = { ...(appState.notifConfig || {}), enabled: false };
+    saveState();
+    if (typeof cloudPush === 'function') await cloudPush();
+    renderSettingsPushBox();
+    showToast('Shift Push Notifications band kar diye gaye');
+  };
+
+  const PUSH_LATER_KEY = 'rsc_push_ask_later';
+  window.dismissPushOptin = function() {
+    $('push-optin-modal')?.classList.add('hidden');
+    try { localStorage.setItem(PUSH_LATER_KEY, String(Date.now())); } catch (e) {}
+  };
+  window.acceptPushOptin = function() {
+    $('push-optin-modal')?.classList.add('hidden');
+    enableShiftPushNotifications();
+  };
+  function maybeShowPushOptin() {
+    try {
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+      if (Notification.permission !== 'default') return;
+      if (appState?.notifConfig?.enabled) return;
+      const authEl = $('auth-overlay');
+      if (authEl && !authEl.classList.contains('hidden') && authEl.style.display !== 'none') return;
+      const laterTs = Number(localStorage.getItem(PUSH_LATER_KEY) || 0);
+      if (laterTs && (Date.now() - laterTs) < 3 * 86400000) return;
+      $('push-optin-modal')?.classList.remove('hidden');
+    } catch (e) {}
+  }
+  setTimeout(maybeShowPushOptin, 2500);
+
+  // Silently refresh FCM token if already enabled
+  setTimeout(async () => {
+    try {
+      if (!navigator.onLine || !('Notification' in window) || Notification.permission !== 'granted') return;
+      if (!appState?.notifConfig?.enabled) return;
+      const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+      const msg = await getFirebaseMessaging();
+      const token = await msg.getToken({ vapidKey: FCM_VAPID, serviceWorkerRegistration: reg });
+      if (token && token !== appState.notifConfig.fcmToken) {
+        appState.notifConfig.fcmToken = token;
+        saveState();
+      }
+    } catch (e) {}
+  }, 5000);
+})();
+</script>
+
+
+<div id="push-optin-modal" class="hidden fixed inset-0 z-[192] bg-slate-950/60 p-4 flex items-center justify-center no-print" onclick="if(event.target===this)dismissPushOptin()">
+  <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl border border-slate-200 text-center">
+    <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-bell"></i></div>
+    <h3 class="font-extrabold text-base text-slate-900">Shift Reminders ON Karein?</h3>
+    <p class="text-xs text-slate-600 leading-relaxed">Aapke <b>Roster Schedule</b> ke hisab se sahi time par notification milegi — taaki koi bhi Duty ya OT miss na ho.</p>
+    <div class="flex gap-2 pt-1">
+      <button type="button" onclick="dismissPushOptin()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs">Baad me</button>
+      <button type="button" onclick="acceptPushOptin()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm">Allow Notifications</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
