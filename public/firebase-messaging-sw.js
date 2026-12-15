@@ -2,7 +2,6 @@
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
 
-// TODO: Replace with your Firebase Project Config from Firebase Console -> Project Settings
 firebase.initializeApp({
  apiKey: "AIzaSyCIUrvFl1SLakU1oLoRxN_fuI_b6QmuPF0",
  authDomain: "railway-shift-calender.firebaseapp.com",
@@ -14,18 +13,59 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
+function savePushNotifToIDB(item) {
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open('rsc_notif_db', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('notifs')) {
+          db.createObjectStore('notifs', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = () => {
+        try {
+          const db = req.result;
+          const tx = db.transaction('notifs', 'readwrite');
+          tx.objectStore('notifs').put(item);
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); resolve(); };
+        } catch (e) { resolve(); }
+      };
+      req.onerror = () => resolve();
+    } catch (e) { resolve(); }
+  });
+}
+
 messaging.onBackgroundMessage((payload) => {
   const title = payload?.notification?.title || payload?.data?.title || 'Railway Attendance Reminder';
   const body = payload?.notification?.body || payload?.data?.body || 'Aaj ki Attendance laga de!';
+  const targetUrl = payload?.data?.url || '/';
+  const ts = Date.now();
+  const notifItem = {
+    id: 'push_' + ts + '_' + Math.random().toString(36).slice(2, 7),
+    title,
+    message: body,
+    link: targetUrl,
+    t: ts,
+    read: false
+  };
   const options = {
     body,
     icon: '/icon-192.png?v=2',
     badge: '/icon-192.png?v=2',
     vibrate: [200, 100, 200],
-    tag: 'attendance-reminder',
-    data: { url: payload?.data?.url || '/' }
+    tag: 'attendance-reminder-' + ts,
+    data: { url: targetUrl }
   };
-  return self.registration.showNotification(title, options);
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const bc = new BroadcastChannel('rsc_notifs');
+      bc.postMessage(notifItem);
+      bc.close();
+    }
+  } catch (e) {}
+  return savePushNotifToIDB(notifItem).then(() => self.registration.showNotification(title, options));
 });
 
 self.addEventListener('notificationclick', (event) => {

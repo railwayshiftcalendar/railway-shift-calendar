@@ -256,8 +256,8 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       <p class="text-[11px] text-slate-400">Your data syncs securely to your account, so you can open it on any phone after login. Aadhaar number is never stored.</p>
     </div>
   </div>
-  <div id="notif-modal" class="fixed inset-0 z-[90] hidden bg-slate-900/60 flex items-center justify-center p-4 no-print"><div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[85vh] flex flex-col">
-    <div class="flex justify-between items-center"><h3 class="font-bold text-slate-900"><i class="fa-solid fa-bell text-indigo-600"></i> Updates</h3><button onclick="$('notif-modal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-slate-100">✕</button></div>
+  <div id="notif-modal" class="fixed inset-0 z-[90] hidden bg-slate-900/60 flex items-center justify-center p-4 no-print" onclick="if(event.target===this)this.classList.add('hidden')"><div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[85vh] flex flex-col">
+    <div class="flex justify-between items-center gap-2"><h3 class="font-bold text-slate-900"><i class="fa-solid fa-bell text-indigo-600 mr-1.5"></i>Notifications &amp; Updates</h3><div class="flex items-center gap-1.5"><button type="button" id="nt-clear-btn" onclick="clearAllNotifs()" class="hidden px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Clear All</button><button onclick="$('notif-modal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-slate-100">✕</button></div></div>
     <div id="nt-list" class="space-y-2 overflow-y-auto"></div></div></div>
     <div id="quick-ot-modal" class="fixed inset-0 z-[85] hidden bg-slate-900/60 flex items-center justify-center p-4 no-print" onclick="if(event.target===this)this.classList.add('hidden')">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl">
@@ -359,7 +359,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       <div class="flex items-center gap-2 lg:gap-3">
         <button onclick="undoLast()" title="Undo" class="px-1.5 py-1 rounded-lg bg-indigo-800/70 border border-indigo-600 text-white text-[9px] leading-tight"><i class="fa-solid fa-rotate-left"></i><span class="ml-0.5">Undo</span></button>
         <button onclick="redoLast()" title="Redo" class="px-1.5 py-1 rounded-lg bg-indigo-800/70 border border-indigo-600 text-white text-[9px] leading-tight"><i class="fa-solid fa-rotate-right"></i><span class="ml-0.5">Redo</span></button>
-        <button onclick="openNotifs()" class="relative px-2.5 py-1.5 rounded-lg bg-indigo-800/70 hover:bg-indigo-700 text-white border border-indigo-600" title="Updates"><i class="fa-solid fa-bell"></i><span id="bell-badge" style="display:none" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-[10px] font-extrabold flex items-center justify-center"></span></button>
+        <button id="bell-btn" onclick="openNotifs()" class="relative px-2.5 py-1.5 rounded-lg bg-indigo-800/70 hover:bg-indigo-700 text-white border border-indigo-600 transition" title="Updates"><i class="fa-solid fa-bell"></i><span id="bell-badge" style="display:none" class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-indigo-950"></span></button>
         <!-- Desktop Language & Theme Quick Pills -->
         <div class="hidden lg:inline-flex items-center bg-indigo-900/90 border border-indigo-700 rounded-lg p-0.5 text-xs font-bold" data-notr="1">
           <button id="desk-lg-en" onclick="setLang('en')" class="px-2.5 py-1 rounded-md transition" data-notr="1">English</button>
@@ -1923,6 +1923,19 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       }
       return null;
     }
+    function isRestRosterDay(iso, entry) {
+      if (entry && entry.rosOverride) {
+        return String(entry.rosFrom || '').trim().toUpperCase() === 'REST';
+      }
+      const autoRos = iso ? getRosterForDate(iso) : null;
+      if (autoRos && autoRos.type === 'rest') return true;
+      return Boolean(entry && String(entry.rosFrom || '').trim().toUpperCase() === 'REST');
+    }
+    function getEntryExtraMinutes(iso, entry) {
+      if (!entry || entry.type !== 'duty') return 0;
+      if (isRestRosterDay(iso, entry)) return getEntryCountedMinutes(entry, true);
+      return Number(entry.extraMinutes || 0);
+    }
     function getRosterSummaryText() {
       const rc = appState.rosterConfig || { mode: 'auto' };
       const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -2237,7 +2250,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           badgeHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-extrabold text-white shadow-xs" style="background:${color}">${entry.code}</span>`;
 
           if (entry.type === 'duty') {
-            const extMins = Number(entry.extraMinutes || 0);
+            const extMins = getEntryExtraMinutes(iso, entry);
             const extBadge = extMins > 0
               ? `<span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-100 px-1 rounded">+${formatMinutesHHMM(extMins)}</span>`
               : '';
@@ -2473,7 +2486,8 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
         const rosMins = calcDurationMinutes(rosFrom, rosTo);
         const actMins = calcDurationMinutes(actFrom, actTo) || rosMins || 480;
         countedMinutes = actMins + (calcDurationMinutes(p2From, p2To) || 0);
-        extraMinutes = calcDurationMinutes(extFrom, extTo) || Math.max(0, actMins - rosMins);
+        const isRestDay = isRestRosterDay(selectedDateStr, { rosFrom, rosOverride: Boolean(window._drawerRosOverride) });
+        extraMinutes = isRestDay ? countedMinutes : (calcDurationMinutes(extFrom, extTo) || Math.max(0, actMins - rosMins));
       }
 
       appState.entries[selectedDateStr] = {
@@ -2522,7 +2536,8 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
         const rosMins = calcDurationMinutes(rosFrom, rosTo);
         const actMins = calcDurationMinutes(actFrom, actTo) || rosMins || 480;
         countedMinutes = Math.max(0, actMins - restMinutes);
-        extraMinutes = calcDurationMinutes(extFrom, extTo) || Math.max(0, actMins - rosMins);
+        const isRestDay = isRestRosterDay(selectedDateStr, null);
+        extraMinutes = isRestDay ? countedMinutes : (calcDurationMinutes(extFrom, extTo) || Math.max(0, actMins - rosMins));
       }
       appState.entries[selectedDateStr] = {
         type, code, color: p.color || '#059669',
@@ -2947,7 +2962,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       document.getElementById('calc-othrs').value = netOtDecimalHrs;
       calculateOtAmount();
 
-      const otOnlyRows = rows.filter(r => r.entry && (Number(r.entry.extraMinutes || 0) > 0 || getEntryCountedMinutes(r.entry, true) > 480));
+      const otOnlyRows = rows.filter(r => r.entry && (getEntryExtraMinutes(r.iso, r.entry) > 0 || getEntryCountedMinutes(r.entry, true) > 480));
       const bAll = document.getElementById('ot-filter-all'), bOt = document.getElementById('ot-filter-ot');
       if (bAll) bAll.textContent = `All (${rows.length})`;
       if (bOt) bOt.textContent = `OT Only (${otOnlyRows.length})`;
@@ -2961,7 +2976,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
         const countedMins = e ? getEntryCountedMinutes(e, true) : 0;
         const hrsText = formatMinutesHHMM(countedMins);
         const hrsDec = (countedMins / 60).toFixed(2) + 'h';
-        const extraM = e ? Number(e.extraMinutes || 0) : 0;
+        const extraM = e ? getEntryExtraMinutes(r.iso, e) : 0;
         const remarkVal = e ? (e.remark || '') : '';
         const remark2Val = e ? (e.remark2 || '') : '';
         const isSplit = Boolean(e && e.type === 'duty' && (e.p2From || e.p2To));
@@ -3226,8 +3241,8 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           return `${String(Math.floor(tot / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`;
         };
         const computeAutoExtra = (actF, actT, countedM, manExtF, manExtT) => {
-          if (manExtF || manExtT) return [manExtF || '', manExtT || ''];
           if (isRestRoster && (actF || actT)) return [actF || '', actT || ''];
+          if (manExtF || manExtT) return [manExtF || '', manExtT || ''];
           if (countedM > 480 && actT) {
             const extraM = countedM - 480;
             return [subMinsFromTime(actT, extraM), actT];
@@ -3249,8 +3264,8 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
             rosTo: '',
             actFrom: en.actFrom || '',
             actTo: en.actTo || '',
-            extFrom: extToP2 ? (isRestRoster ? (en.actFrom || '') : '') : (en.extFrom || en.actFrom || ''),
-            extTo: extToP2 ? (isRestRoster ? (en.actTo || '') : '') : (en.extTo || en.actTo || ''),
+            extFrom: isRestRoster ? (en.actFrom || '') : (extToP2 ? '' : (en.extFrom || en.actFrom || '')),
+            extTo: isRestRoster ? (en.actTo || '') : (extToP2 ? '' : (en.extTo || en.actTo || '')),
             total: formatMinutesHHMM(p1Mins),
             remark: en.remark || en.crNote || ''
           });
@@ -3260,8 +3275,8 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
             rosTo: (autoRos && !en.rosOverride) ? (autoRos.type === 'rest' ? '' : autoRos.to) : (en.p2To || ''),
             actFrom: en.p2From || '',
             actTo: en.p2To || '',
-            extFrom: extToP2 ? (en.extFrom || p2ExtF) : p2ExtF,
-            extTo: extToP2 ? (en.extTo || p2ExtT) : p2ExtT,
+            extFrom: isRestRoster ? (en.p2From || '') : (extToP2 ? (en.extFrom || p2ExtF) : p2ExtF),
+            extTo: isRestRoster ? (en.p2To || '') : (extToP2 ? (en.extTo || p2ExtT) : p2ExtT),
             total: formatMinutesHHMM(p2Mins),
             remark: en.remark2 || ''
           });
@@ -3547,8 +3562,11 @@ function refreshAll() { saveState(); renderCalendar(); renderOtPage(); updateBar
 function applyPresetTo(iso, p) {
   const d = p.type === 'duty', p2f = d ? (p.p2From || '') : '', p2t = d ? (p.p2To || '') : '', p2m = calcDurationMinutes(p2f, p2t) || 0, ros = calcDurationMinutes(p.from, p.to), af = d ? (p.actFrom || p.from || '') : '', at = d ? (p.actTo || p.to || '') : '',
     act = calcDurationMinutes(af, at) || ros || 480, rest = d ? (p.restMinutes || 0) : 0, ef = d ? (p.extFrom || '') : '', et = d ? (p.extTo || '') : '';
-  appState.entries[iso] = { type: p.type, code: p.code, color: p.color || '#059669', rosFrom: d ? p.from || '' : '', rosTo: d ? p.to || '' : '', actFrom: af, actTo: at, extFrom: ef, extTo: et, p2From: p2f, p2To: p2t,
-    countedMinutes: p.type === 'leave_paid' ? PAID_LEAVE_MINUTES : d ? Math.max(0, act - rest) + p2m : 0, extraMinutes: d ? (calcDurationMinutes(ef, et) || Math.max(0, act - ros)) : 0,
+  const counted = p.type === 'leave_paid' ? PAID_LEAVE_MINUTES : d ? Math.max(0, act - rest) + p2m : 0;
+  const isRestDay = d && isRestRosterDay(iso, null);
+  const autoRos = isRestDay ? getRosterForDate(iso) : null;
+  appState.entries[iso] = { type: p.type, code: p.code, color: p.color || '#059669', rosFrom: d ? (autoRos && autoRos.type === 'rest' ? 'REST' : (p.from || '')) : '', rosTo: d ? (autoRos && autoRos.type === 'rest' ? '' : (p.to || '')) : '', actFrom: af, actTo: at, extFrom: ef, extTo: et, p2From: p2f, p2To: p2t,
+    countedMinutes: counted, extraMinutes: d ? (isRestDay ? counted : (calcDurationMinutes(ef, et) || Math.max(0, act - ros))) : 0,
     restMinutes: rest, remark: p.remark || (appState.entries[iso] || {}).remark || '' };
 }
 function quickSaveShift(p) { if (!selectedDateStr) return; if (p.type === 'cr') { closeDateDrawer(); openCrModal(selectedDateStr, p); return; } applyPresetTo(selectedDateStr, p); refreshAll(); closeDateDrawer(); showToast(p.code + ' lag gaya'); }
@@ -3603,8 +3621,10 @@ function applyQuickOtHours(hrs) {
   if (!e || e.type !== 'duty') return;
   const h = Math.max(0, Number(hrs) || 0);
   const preset = appState.presets.find(x => x.code === e.code);
-  const rosFrom = e.rosFrom || (preset && preset.from) || '08:00';
-  const rosTo = e.rosTo || (preset && preset.to) || '16:00';
+  const isRestDay = isRestRosterDay(qotTargetIso, e);
+  const rawRosFrom = isRestDay ? '' : (e.rosFrom || '');
+  const rosFrom = (!isRestDay && rawRosFrom) ? rawRosFrom : ((preset && preset.from) || (String(e.actFrom || '').toUpperCase() !== 'REST' ? e.actFrom : '') || '08:00');
+  const rosTo = (!isRestDay && e.rosTo) ? e.rosTo : ((preset && preset.to) || e.actTo || '16:00');
   const isSplit = Boolean(e.p2From || e.p2To);
   const target = isSplit ? ($('qot-target')?.value || 'p1') : 'p1';
   const restMins = Number(e.restMinutes ?? (preset ? preset.restMinutes : 0) ?? 0);
@@ -3617,8 +3637,8 @@ function applyQuickOtHours(hrs) {
     e.extTarget = target;
     const baseP1 = calcDurationMinutes(rosFrom, rosTo);
     const baseP2 = calcDurationMinutes(p2BaseF, p2BaseT);
-    e.rosFrom = rosFrom;
-    e.rosTo = rosTo;
+    e.rosFrom = isRestDay ? 'REST' : rosFrom;
+    e.rosTo = isRestDay ? '' : rosTo;
     if (target === 'p2') {
       const newP2To = h > 0 ? addHoursToTimeStr(p2BaseT, h) : p2BaseT;
       e.actFrom = rosFrom;
@@ -3636,23 +3656,26 @@ function applyQuickOtHours(hrs) {
       e.extFrom = h > 0 ? rosTo : '';
       e.extTo = h > 0 ? newActTo : '';
     }
-    e.extraMinutes = extraMins;
     e.countedMinutes = Math.max(0, baseP1 + baseP2 - restMins + extraMins);
+    e.extraMinutes = isRestDay ? e.countedMinutes : extraMins;
   } else {
     const newActTo = h > 0 ? addHoursToTimeStr(rosTo, h) : rosTo;
     const baseMins = Math.max(0, calcDurationMinutes(rosFrom, rosTo) - restMins);
-    e.rosFrom = rosFrom;
-    e.rosTo = rosTo;
+    e.rosFrom = isRestDay ? 'REST' : rosFrom;
+    e.rosTo = isRestDay ? '' : rosTo;
     e.actFrom = rosFrom;
     e.actTo = newActTo;
     e.extFrom = h > 0 ? rosTo : '';
     e.extTo = h > 0 ? newActTo : '';
-    e.extraMinutes = extraMins;
     e.countedMinutes = baseMins + extraMins;
+    e.extraMinutes = isRestDay ? e.countedMinutes : extraMins;
   }
   $('qot-custom-hrs').value = h > 0 ? h : '';
   const prev = $('qot-preview');
-  if (h > 0) {
+  if (isRestDay) {
+    prev.textContent = `REST Day Total Extra: ${formatMinutesHHMM(e.extraMinutes)} (${e.actFrom} - ${e.actTo}) • OT Form & Calculator synced`;
+    prev.classList.remove('hidden');
+  } else if (h > 0) {
     prev.textContent = `Saved +${h}h OT (${e.extFrom} - ${e.extTo}) • OT Form & Calculator synced`;
     prev.classList.remove('hidden');
   } else {
@@ -3660,7 +3683,7 @@ function applyQuickOtHours(hrs) {
     prev.classList.remove('hidden');
   }
   refreshAll();
-  showToast(h > 0 ? `+${h}h Extra OT OT Form me add ho gaya` : 'Extra OT reset');
+  showToast(isRestDay ? `REST Day Extra Duty: ${formatMinutesHHMM(e.extraMinutes)}` : (h > 0 ? `+${h}h Extra OT OT Form me add ho gaya` : 'Extra OT reset'));
 }
 function appendRemarkChip(elOrId, text) {
   const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
@@ -3877,26 +3900,198 @@ const CONTACT_EMAIL = 'useforall95@gmail.com';      // support email, e.g. 'supp
 const CONTACT_WHATSAPP = '916263286813';   // country code + number, no + or spaces, e.g. '919876543210'
 const APP_VERSION = '1.0.0';   // change this each time you deploy a new version
 let notifs = [], notifToasted = false, lastNotifCheck = 0;
-const seenKey = () => 'shiftmate_seen_' + CUR_USER;
+const seenKey = () => 'shiftmate_seen_' + (CUR_USER || 'guest');
+const PUSH_NOTIFS_KEY = 'rsc_inapp_notifs_v1';
+const DELETED_NOTIFS_KEY = 'rsc_deleted_notifs_v1';
+let pushNotifs = [];
 const nTime = d => (d && d.toMillis ? d.toMillis() : (typeof d === 'string' ? Date.parse(d) : +d)) || 0;
 function vNewer(a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
-function paintBell(n) { const b = $('bell-badge'); b.textContent = n; b.style.display = n ? 'flex' : 'none'; }
-async function loadNotifs() {
-  lastNotifCheck = Date.now();
-  try { const { data, error } = await sb.from('announcements').select('*').order('date', { ascending: false }).limit(15); if (error) throw error; notifs = (data || []).map(d => ({ ...d, t: nTime(d.date) })); } catch (e) { return; }
-  const seen = +localStorage.getItem(seenKey()) || 0, unread = notifs.filter(n => n.t > seen).length; paintBell(unread);
-  if (unread && !notifToasted) { notifToasted = true; showToast(`${unread} new update${unread > 1 ? 's' : ''} — tap the bell`); }
+function getDeletedNotifIds() {
+  try { return new Set(JSON.parse(localStorage.getItem(DELETED_NOTIFS_KEY) || '[]')); } catch (e) { return new Set(); }
+}
+function saveDeletedNotifIds(set) {
+  try { localStorage.setItem(DELETED_NOTIFS_KEY, JSON.stringify([...set].slice(-100))); } catch (e) {}
+}
+function loadStoredPushNotifs() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(PUSH_NOTIFS_KEY) || '[]');
+    pushNotifs = Array.isArray(arr) ? arr : [];
+  } catch (e) { pushNotifs = []; }
+}
+function saveStoredPushNotifs() {
+  try { localStorage.setItem(PUSH_NOTIFS_KEY, JSON.stringify(pushNotifs.slice(0, 50))); } catch (e) {}
+}
+function getAllNotifs() {
+  const del = getDeletedNotifIds();
+  const seen = +localStorage.getItem(seenKey()) || 0;
+  const ann = (notifs || []).map((n, i) => {
+    const nid = n.id ? 'ann_' + n.id : 'ann_' + n.t + '_' + i;
+    return { ...n, _nid: nid, _src: 'ann', _unread: n.t > seen };
+  });
+  const psh = (pushNotifs || []).map(n => ({ ...n, _nid: n.id, _src: 'push', _unread: !n.read }));
+  return [...psh, ...ann].filter(n => !del.has(n._nid)).sort((a, b) => (b.t || 0) - (a.t || 0));
+}
+function paintBell(n) {
+  const b = $('bell-badge'), btn = $('bell-btn');
+  if (b) { b.textContent = n > 99 ? '99+' : n; b.style.display = n ? 'flex' : 'none'; }
+  if (btn) {
+    btn.classList.toggle('ring-2', n > 0);
+    btn.classList.toggle('ring-rose-400', n > 0);
+    btn.classList.toggle('bg-rose-600/35', n > 0);
+    btn.classList.toggle('border-rose-400', n > 0);
+    btn.classList.toggle('bg-indigo-800/70', n === 0);
+    btn.classList.toggle('border-indigo-600', n === 0);
+  }
+  const sBtn = $('settings-notif-btn'), sDot = $('settings-notif-dot'), sBadge = $('settings-notif-badge'), sIcon = $('settings-notif-icon');
+  if (sDot) sDot.style.display = n ? 'block' : 'none';
+  if (sBadge) { sBadge.textContent = n ? (n + ' New') : ''; sBadge.style.display = n ? 'inline-flex' : 'none'; }
+  if (sBtn) {
+    sBtn.classList.toggle('bg-rose-50', n > 0);
+    sBtn.classList.toggle('border-l-4', n > 0);
+    sBtn.classList.toggle('border-rose-500', n > 0);
+    sBtn.classList.toggle('text-rose-900', n > 0);
+    sBtn.classList.toggle('text-slate-800', n === 0);
+  }
+  if (sIcon) {
+    sIcon.classList.toggle('text-rose-600', n > 0);
+    sIcon.classList.toggle('text-slate-500', n === 0);
+  }
+}
+function refreshNotifUI() {
+  const all = getAllNotifs();
+  const unread = all.filter(n => n._unread).length;
+  paintBell(unread);
+  const clr = $('nt-clear-btn');
+  if (clr) clr.classList.toggle('hidden', all.length === 0);
   renderNotifList();
 }
+function addInAppPushNotif(item) {
+  loadStoredPushNotifs();
+  const ts = Number(item?.t) || Date.now();
+  const id = item?.id || ('push_' + ts + '_' + Math.random().toString(36).slice(2, 7));
+  const del = getDeletedNotifIds();
+  if (del.has(id)) return;
+  if (!pushNotifs.some(x => x.id === id)) {
+    pushNotifs.unshift({
+      id,
+      title: item?.title || 'Railway Shift Reminder',
+      message: item?.message || '',
+      link: item?.link || '',
+      t: ts,
+      read: Boolean(item?.read)
+    });
+    saveStoredPushNotifs();
+  }
+  refreshNotifUI();
+}
+async function syncPushNotifsFromIDB() {
+  loadStoredPushNotifs();
+  if (typeof indexedDB === 'undefined') { refreshNotifUI(); return; }
+  await new Promise((resolve) => {
+    try {
+      const req = indexedDB.open('rsc_notif_db', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('notifs')) db.createObjectStore('notifs', { keyPath: 'id' });
+      };
+      req.onsuccess = () => {
+        try {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('notifs')) { db.close(); resolve(); return; }
+          const tx = db.transaction('notifs', 'readwrite');
+          const store = tx.objectStore('notifs');
+          const getAll = store.getAll();
+          getAll.onsuccess = () => {
+            const rows = getAll.result || [];
+            if (rows.length) {
+              const del = getDeletedNotifIds();
+              rows.forEach(r => {
+                if (r && r.id && !del.has(r.id) && !pushNotifs.some(x => x.id === r.id)) {
+                  pushNotifs.unshift({ id: r.id, title: r.title || 'Railway Shift Reminder', message: r.message || '', link: r.link || '', t: Number(r.t) || Date.now(), read: Boolean(r.read) });
+                }
+              });
+              saveStoredPushNotifs();
+              store.clear();
+            }
+            db.close();
+            resolve();
+          };
+          getAll.onerror = () => { db.close(); resolve(); };
+        } catch (e) { resolve(); }
+      };
+      req.onerror = () => resolve();
+    } catch (e) { resolve(); }
+  });
+  refreshNotifUI();
+}
+try {
+  if (typeof BroadcastChannel !== 'undefined') {
+    const _bcNotif = new BroadcastChannel('rsc_notifs');
+    _bcNotif.onmessage = (ev) => {
+      if (ev && ev.data) addInAppPushNotif(ev.data);
+      syncPushNotifsFromIDB();
+    };
+  }
+} catch (e) {}
+async function loadNotifs() {
+  lastNotifCheck = Date.now();
+  await syncPushNotifsFromIDB();
+  try { const { data, error } = await sb.from('announcements').select('*').order('date', { ascending: false }).limit(15); if (error) throw error; notifs = (data || []).map(d => ({ ...d, t: nTime(d.date) })); } catch (e) { refreshNotifUI(); return; }
+  const all = getAllNotifs();
+  const unread = all.filter(n => n._unread).length;
+  refreshNotifUI();
+  if (unread && !notifToasted) { notifToasted = true; showToast(`${unread} new notification${unread > 1 ? 's' : ''} — tap the bell`); }
+}
 function renderNotifList() {
-  const seen = +localStorage.getItem(seenKey()) || 0;
-  const h = notifs.length ? notifs.map(n => `<div class="border rounded-xl p-3 ${n.t > seen ? 'bg-indigo-50 border-indigo-200' : 'border-slate-200'}"><div class="flex justify-between gap-2"><b class="text-sm text-slate-900">${esc(n.title)}</b><span class="text-[11px] text-slate-500 shrink-0">${n.t ? new Date(n.t).toLocaleDateString('en-IN') : ''}</span></div><p class="text-xs text-slate-600 mt-1 whitespace-pre-line">${esc(n.message)}</p>${n.link && /^https?:\/\//.test(n.link) ? `<a href="${esc(n.link)}" target="_blank" rel="noopener" class="text-xs font-bold text-indigo-700 underline">Open link</a>` : ''}${n.version && vNewer(n.version, APP_VERSION) ? `<div><button onclick="updateApp()" class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Update now (v${esc(n.version)})</button></div>` : ''}</div>`).join('') : '<p class="text-xs text-slate-400">No updates yet.</p>';
+  const all = getAllNotifs();
+  const clr = $('nt-clear-btn');
+  if (clr) clr.classList.toggle('hidden', all.length === 0);
+  const h = all.length ? all.map(n => {
+    const dt = n.t ? new Date(n.t).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    const eid = esc(n._nid);
+    return `<div class="border rounded-xl p-3 ${n._unread ? 'bg-rose-50/70 border-rose-200' : 'border-slate-200 bg-white'}"><div class="flex justify-between items-start gap-2"><div class="min-w-0 flex-1"><div class="flex items-center gap-1.5">${n._unread ? '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>' : ''}<b class="text-sm text-slate-900">${esc(n.title)}</b></div><span class="text-[11px] text-slate-400 block mt-0.5">${dt}</span></div><button type="button" onclick="deleteNotifItem('${eid}')" title="Delete" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-trash"></i></button></div><p class="text-xs text-slate-600 mt-1.5 whitespace-pre-line">${esc(n.message)}</p>${n.link && /^https?:\/\//.test(n.link) ? `<a href="${esc(n.link)}" target="_blank" rel="noopener" class="inline-block mt-1.5 text-xs font-bold text-indigo-700 underline">Open link</a>` : ''}${n.version && vNewer(n.version, APP_VERSION) ? `<div><button onclick="updateApp()" class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Update now (v${esc(n.version)})</button></div>` : ''}</div>`;
+  }).join('') : '<p class="text-xs text-slate-400 text-center py-6">Koi notification nahi hai.</p>';
   ['nt-list', 'ct-updates'].forEach(i => { if ($(i)) $(i).innerHTML = h; });
 }
-function markNotifsRead() { if (notifs.length) localStorage.setItem(seenKey(), Math.max(...notifs.map(n => n.t))); paintBell(0); }
-function openNotifs() { renderNotifList(); $('notif-modal').classList.remove('hidden'); markNotifsRead(); }
+function deleteNotifItem(nid) {
+  const del = getDeletedNotifIds();
+  del.add(nid);
+  saveDeletedNotifIds(del);
+  pushNotifs = pushNotifs.filter(n => n.id !== nid);
+  saveStoredPushNotifs();
+  refreshNotifUI();
+}
+function clearAllNotifs() {
+  const all = getAllNotifs();
+  const del = getDeletedNotifIds();
+  all.forEach(n => del.add(n._nid));
+  saveDeletedNotifIds(del);
+  pushNotifs = [];
+  saveStoredPushNotifs();
+  refreshNotifUI();
+}
+function markNotifsRead() {
+  if (notifs.length) localStorage.setItem(seenKey(), Math.max(...notifs.map(n => n.t)));
+  loadStoredPushNotifs();
+  let changed = false;
+  pushNotifs.forEach(n => { if (!n.read) { n.read = true; changed = true; } });
+  if (changed) saveStoredPushNotifs();
+  paintBell(0);
+}
+async function openNotifs() {
+  await syncPushNotifsFromIDB();
+  renderNotifList();
+  $('notif-modal').classList.remove('hidden');
+  markNotifsRead();
+}
 function updateApp() { location.replace(location.pathname + '?r=' + Date.now()); }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && CUR_USER && Date.now() - lastNotifCheck > 600000) loadNotifs(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    syncPushNotifsFromIDB();
+    if (CUR_USER && Date.now() - lastNotifCheck > 600000) loadNotifs();
+  }
+});
+document.addEventListener('DOMContentLoaded', () => { syncPushNotifsFromIDB(); });
 function renderContact() { $('ct-ver').textContent = 'v' + APP_VERSION; renderNotifList(); }
 function contactBody() { const u = { email: ($('user-name') || {}).textContent }; return { s: 'Railway Shift Calendar: ' + $('ct-subj').value, b: $('ct-msg').value.trim() + `\n\n— Account: ${u && u.email || ''}\n— App v${APP_VERSION}` }; }
 function contactEmail() { if (!CONTACT_EMAIL) return showToast('Support email is not set yet.'); const c = contactBody(); location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(c.s)}&body=${encodeURIComponent(c.b)}`; }
@@ -4182,7 +4377,7 @@ function setLang(l) { LANG = l; try { localStorage.setItem('rsc_lang', l); } cat
      <span class="font-semibold text-slate-800"><i class="fa-solid fa-circle-half-stroke text-slate-500 mr-2"></i>Theme</span>
      <button id="theme-switch-drawer" onclick="setTheme(document.documentElement.classList.contains('dark')?'light':'dark')" class="rounded-full bg-slate-200 p-1 flex items-center gap-1 text-xs font-bold"><span class="px-2.5 py-1 rounded-full bg-white">☀ Light</span><span class="px-2.5 py-1 rounded-full">☾ Dark</span></button>
     </div>
-    <button onclick="openNotifs();closeSettingsDrawer()" class="w-full flex items-center justify-between p-3.5 hover:bg-slate-50 font-semibold text-slate-800"><span><i class="fa-solid fa-bell text-slate-500 mr-2.5"></i>Notifications</span><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></button>
+    <button id="settings-notif-btn" onclick="openNotifs();closeSettingsDrawer()" class="w-full flex items-center justify-between p-3.5 hover:bg-slate-50 font-semibold text-slate-800 transition"><span class="flex items-center gap-2.5"><span class="relative inline-flex items-center"><i id="settings-notif-icon" class="fa-solid fa-bell text-slate-500"></i><span id="settings-notif-dot" style="display:none" class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"></span></span><span>Notifications</span></span><span class="flex items-center gap-2"><span id="settings-notif-badge" style="display:none" class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold"></span><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></span></button>
    </div>
   </div>
   <div class="space-y-2">
@@ -6645,6 +6840,10 @@ Neeche diye gaye buttons par tap karein ya apna sawal Hindi/Hinglish me likhein/
         msg.onMessage((payload) => {
           const t = payload?.notification?.title || payload?.data?.title || 'Railway Shift Reminder';
           const b = payload?.notification?.body || payload?.data?.body || '';
+          const link = payload?.data?.url || '';
+          if (typeof addInAppPushNotif === 'function') {
+            addInAppPushNotif({ title: t, message: b, link, t: Date.now(), read: false });
+          }
           if (b) showToast(t + ': ' + b);
         });
         return msg;
