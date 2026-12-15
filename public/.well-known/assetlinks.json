@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.web.railway_shift_calender.twa",
+      "sha256_cert_fingerprints": [
+        "64:24:4F:88:98:1C:9B:CF:D7:8C:76:DE:0A:A6:72:3F:C8:12:C2:C4:0B:31:BD:DC:24:BA:10:A9:54:32:EF:67"
+      ]
+    }
+  }
+]
