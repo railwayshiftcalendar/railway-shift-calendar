@@ -10,6 +10,29 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Railway Shift Calendar" />
   <title>Railway Shift Calendar</title>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-L3V1DTR9QQ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    (function(){
+      var mode = 'website_browser';
+      try {
+        if ((document.referrer && document.referrer.indexOf('android-app://') === 0) || sessionStorage.getItem('rsc_app_mode') === 'apk_app') {
+          mode = 'apk_app';
+          sessionStorage.setItem('rsc_app_mode', 'apk_app');
+        } else if (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: minimal-ui)').matches) || navigator.standalone) {
+          mode = 'pwa_installed';
+        }
+      } catch(e) {}
+      gtag('config', 'G-L3V1DTR9QQ', { app_mode: mode });
+      gtag('event', 'app_launch', { app_mode: mode });
+      window.addEventListener('appinstalled', function(){
+        try { gtag('event', 'app_installed', { method: 'pwa' }); } catch(e) {}
+      });
+    })();
+  </script>
 
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
@@ -279,12 +302,22 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
     </div>
   </div>
   <div id="remark-modal" class="fixed inset-0 z-[80] hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3">
-      <h3 class="font-bold text-slate-900">Remark: <span id="rm-title"></span></h3>
-      <input id="rm-input" placeholder="Reasons / Remarks for working extra hours" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-extrabold text-slate-900">OT Remark: <span id="rm-title"></span></h3>
+        <button type="button" onclick="$('remark-modal').classList.add('hidden')" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
+      </div>
+      <div>
+        <label id="rm-input1-label" class="hidden block text-xs font-bold text-indigo-800 mb-1">1st Shift Remark</label>
+        <textarea id="rm-input" rows="4" enterkeyhint="enter" placeholder="Yahan remark likhein... (Enter ↵ dabane par next line aur 1, 2, 3 auto-number aayega)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm leading-relaxed resize-y min-h-[104px]"></textarea>
+      </div>
+      <div id="rm-input2-wrap" class="hidden">
+        <label id="rm-input2-label" class="block text-xs font-bold text-violet-800 mb-1">2nd Shift Remark (Split Duty)</label>
+        <textarea id="rm-input2" rows="3" enterkeyhint="enter" placeholder="2nd shift ka alag remark likhein..." class="w-full border border-violet-300 bg-violet-50/40 rounded-xl px-3 py-2.5 text-sm leading-relaxed resize-y min-h-[84px]"></textarea>
+      </div>
       <div id="rm-chips" class="flex flex-wrap gap-1.5"></div>
-      <label class="text-xs font-semibold text-slate-600"><input type="checkbox" id="rm-save-preset"> Naya remark preset me save karo</label>
-      <div class="flex justify-end gap-2"><button onclick="$('rm-input').value='';saveRemark()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Remark hatao</button><button onclick="$('remark-modal').classList.add('hidden')" class="px-3 py-2 rounded-xl border text-xs font-bold">Cancel</button><button onclick="saveRemark()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save</button></div>
+      <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600"><input type="checkbox" id="rm-save-preset"> Naya remark preset me save karo</label>
+      <div class="flex justify-end gap-2"><button type="button" onclick="$('rm-input').value='';if($('rm-input2'))$('rm-input2').value='';saveRemark()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Remark hatao</button><button type="button" onclick="$('remark-modal').classList.add('hidden')" class="px-3 py-2 rounded-xl border text-xs font-bold">Cancel</button><button type="button" onclick="saveRemark()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Save</button></div>
     </div>
   </div>
   <div id="sel-bar" class="hidden fixed bottom-20 md:bottom-4 inset-x-2 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 z-40 bg-white border border-indigo-300 shadow-2xl rounded-2xl p-2.5 flex items-center gap-2 no-print">
@@ -1247,9 +1280,9 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
               <label class="block text-xs font-semibold text-slate-600 mb-1">Reason / Remark <span class="text-[10px] font-normal text-slate-400">(1, 2, 3 ya Enter se alag line)</span></label>
               <textarea id="drawer-remark" rows="2" placeholder="e.g. 1. Mega block, 2. Signal work" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm resize-y"></textarea>
               <div class="flex flex-wrap gap-1 mt-1.5">
-                <button type="button" onclick="document.getElementById('drawer-remark').value='Attended mega block'" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Mega block</button>
-                <button type="button" onclick="document.getElementById('drawer-remark').value='Preparatory work'" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Preparatory work</button>
-                <button type="button" onclick="document.getElementById('drawer-remark').value='Acute staff position'" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Acute staff</button>
+                <button type="button" onclick="appendRemarkChip('drawer-remark','Attended mega block')" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">+ Mega block</button>
+                <button type="button" onclick="appendRemarkChip('drawer-remark','Preparatory work')" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">+ Preparatory work</button>
+                <button type="button" onclick="appendRemarkChip('drawer-remark','Acute staff position')" class="text-[11px] px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700">+ Acute staff</button>
               </div>
             </div>
             <div id="drawer-remark2-wrap" class="hidden">
@@ -2276,6 +2309,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
         if (document.getElementById('drawer-ext-target')) document.getElementById('drawer-ext-target').value = existing.extTarget || 'p1';
         document.getElementById('drawer-remark').value = existing.remark || '';
         if (document.getElementById('drawer-remark2')) document.getElementById('drawer-remark2').value = existing.remark2 || '';
+        if (typeof attachSmartListTextarea === 'function') { attachSmartListTextarea(document.getElementById('drawer-remark')); attachSmartListTextarea(document.getElementById('drawer-remark2')); }
       } else {
         const def = appState.presets[0];
         applyPresetToDrawer(def);
@@ -3621,15 +3655,100 @@ function applyQuickOtHours(hrs) {
   refreshAll();
   showToast(h > 0 ? `+${h}h Extra OT OT Form me add ho gaya` : 'Extra OT reset');
 }
+function appendRemarkChip(elOrId, text) {
+  const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
+  const txt = String(text || '').trim();
+  if (!el || !txt) return;
+  const cur = (el.value || '').trim();
+  if (!cur) {
+    el.value = '1. ' + txt;
+  } else {
+    const lines = cur.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length === 1 && !/^\d+[.)]\s/.test(lines[0])) {
+      el.value = '1. ' + lines[0] + '\n2. ' + txt;
+    } else {
+      let maxN = 0;
+      lines.forEach(l => {
+        const m = l.match(/^(\d+)[.)]\s/);
+        if (m) maxN = Math.max(maxN, parseInt(m[1], 10));
+      });
+      const nextN = maxN > 0 ? maxN + 1 : lines.length + 1;
+      el.value = lines.join('\n') + '\n' + nextN + '. ' + txt;
+    }
+  }
+  el.focus();
+  try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+}
+function attachSmartListTextarea(el) {
+  if (!el || el.dataset.smartListBound) return;
+  el.dataset.smartListBound = '1';
+  let prevVal = el.value || '';
+  el.addEventListener('focus', () => { prevVal = el.value || ''; });
+  el.addEventListener('input', () => {
+    const cur = el.value || '';
+    const pos = el.selectionStart ?? cur.length;
+    if (cur.length === prevVal.length + 1 && pos > 0 && cur[pos - 1] === '\n') {
+      const before = cur.slice(0, pos - 1);
+      const after = cur.slice(pos);
+      const lines = before.split('\n');
+      const lastLine = lines[lines.length - 1] || '';
+      const m = lastLine.match(/^\s*(\d+)([.)])\s*(.*)$/);
+      if (m) {
+        if (m[3].trim()) {
+          const nextPrefix = `${parseInt(m[1], 10) + 1}${m[2]} `;
+          el.value = before + '\n' + nextPrefix + after;
+          const np = pos + nextPrefix.length;
+          try { el.setSelectionRange(np, np); } catch (e) {}
+        }
+      } else if (lines.length === 1 && lastLine.trim()) {
+        const line1 = '1. ' + lastLine.trimStart();
+        const nextPrefix = '2. ';
+        el.value = line1 + '\n' + nextPrefix + after;
+        const np = line1.length + 1 + nextPrefix.length;
+        try { el.setSelectionRange(np, np); } catch (e) {}
+      }
+    }
+    prevVal = el.value || '';
+  });
+}
+let _rmActiveTargetId = 'rm-input';
 function openRemark(ds) {
   remTargets = ds; const ex = ds.length === 1 && appState.entries[ds[0]];
-  $('rm-title').textContent = ds.length > 1 ? ds.length + ' dates' : formatDateDDMMYYYY(ds[0]); $('rm-input').value = ex ? ex.remark || '' : '';
-  $('rm-chips').innerHTML = (appState.remarkPresets || DEF_REM).map(t => `<button type="button" onclick="$('rm-input').value=this.textContent" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-xs font-medium">${esc(t)}</button>`).join('');
+  $('rm-title').textContent = ds.length > 1 ? ds.length + ' dates' : formatDateDDMMYYYY(ds[0]);
+  const r1 = $('rm-input'), r2 = $('rm-input2'), r2w = $('rm-input2-wrap'), l1 = $('rm-input1-label'), l2 = $('rm-input2-label');
+  r1.value = ex ? ex.remark || '' : '';
+  const isSplit = Boolean(ex && ex.type === 'duty' && (ex.p2From || ex.p2To));
+  if (r2w && r2) {
+    r2w.classList.toggle('hidden', !isSplit);
+    if (l1) l1.classList.toggle('hidden', !isSplit);
+    if (isSplit) {
+      if (l1) l1.textContent = `1st Shift Remark (${ex.actFrom || ex.rosFrom || ''}–${ex.actTo || ex.rosTo || ''})`;
+      if (l2) l2.textContent = `2nd Shift Remark (${ex.p2From || ''}–${ex.p2To || ''})`;
+      r2.value = ex.remark2 || '';
+    } else {
+      r2.value = '';
+    }
+  }
+  _rmActiveTargetId = 'rm-input';
+  r1.onfocus = () => { _rmActiveTargetId = 'rm-input'; };
+  if (r2) r2.onfocus = () => { _rmActiveTargetId = 'rm-input2'; };
+  attachSmartListTextarea(r1);
+  if (r2) attachSmartListTextarea(r2);
+  $('rm-chips').innerHTML = (appState.remarkPresets || DEF_REM).map(t => `<button type="button" data-rem="${esc(t)}" onclick="appendRemarkChip(_rmActiveTargetId||'rm-input', this.dataset.rem)" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-xs font-medium">+ ${esc(t)}</button>`).join('');
   $('remark-modal').classList.remove('hidden');
 }
 function saveRemark() {
-  const t = $('rm-input').value.trim(); let n = 0, k = 0;
-  remTargets.forEach(d => { if (appState.entries[d]) { appState.entries[d].remark = t; n++; } else k++; });
+  const t = $('rm-input').value.trim();
+  const t2 = $('rm-input2') ? $('rm-input2').value.trim() : '';
+  let n = 0, k = 0;
+  remTargets.forEach(d => {
+    const en = appState.entries[d];
+    if (en) {
+      en.remark = t;
+      if (en.p2From || en.p2To) en.remark2 = t2;
+      n++;
+    } else k++;
+  });
   if (t && $('rm-save-preset').checked && !(appState.remarkPresets || DEF_REM).includes(t)) (appState.remarkPresets = appState.remarkPresets || [...DEF_REM]).push(t);
   $('rm-save-preset').checked = false; $('remark-modal').classList.add('hidden'); selDates.clear(); refreshAll();
   showToast(`${n} date me remark` + (k ? ` (${k} blank date skip — pehle shift lagao)` : ''));
@@ -6497,7 +6616,7 @@ Neeche diye gaye buttons par tap karein ya apna sawal Hindi/Hinglish me likhein/
           <span class="px-2.5 py-1 rounded-full transition ${on ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-500'}">ON</span>
         </button>
       </div>
-      ${perm === 'denied' ? '<div class="text-[11px] font-bold text-rose-600">Browser/Phone settings me Notification permission Blocked hai — use Allow karein.</div>' : ''}`;
+`;
   };
 
   window.toggleShiftPushNotifications = function() {
@@ -6508,19 +6627,30 @@ Neeche diye gaye buttons par tap karein ya apna sawal Hindi/Hinglish me likhein/
     return enableShiftPushNotifications();
   };
 
+  let _pushEnabling = false;
   window.enableShiftPushNotifications = async function() {
+    if (_pushEnabling) return;
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
       return showToast('Is browser me Push Notification support nahi hai');
     }
     if (!navigator.onLine) return showToast('Enable karne ke liye internet ON karein');
+    _pushEnabling = true;
     try {
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') {
         renderSettingsPushBox();
         return showToast('Notification permission Allow karein');
       }
-      const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-      await navigator.serviceWorker.ready;
+      const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/firebase-cloud-messaging-push-scope' });
+      if (!reg.active) {
+        await new Promise((resolve) => {
+          const sw = reg.installing || reg.waiting;
+          if (!sw) return resolve();
+          const onState = () => { if (sw.state === 'activated' || sw.state === 'redundant') { sw.removeEventListener('statechange', onState); resolve(); } };
+          sw.addEventListener('statechange', onState);
+          setTimeout(resolve, 3500);
+        });
+      }
       const msg = await getFirebaseMessaging();
       const token = await msg.getToken({ vapidKey: FCM_VAPID, serviceWorkerRegistration: reg });
       if (!token) return showToast('Token nahi mila — fir try karein');
@@ -6531,7 +6661,10 @@ Neeche diye gaye buttons par tap karein ya apna sawal Hindi/Hinglish me likhein/
       showToast('Shift Push Notifications ON ho gaye ✅');
     } catch (e) {
       console.error('FCM error:', e);
-      showToast('Notification setup me error aaya — fir try karein');
+      const reason = String(e?.message || e?.code || '').slice(0, 45);
+      showToast(reason ? ('Notification error: ' + reason) : 'Notification setup me error aaya — fir try karein');
+    } finally {
+      _pushEnabling = false;
     }
   };
 
