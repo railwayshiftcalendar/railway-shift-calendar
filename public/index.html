@@ -499,8 +499,8 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
   <div class="flex items-start gap-2.5 min-w-0">
    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-xs"><i class="fa-solid fa-headset text-sm"></i></div>
    <div class="min-w-0">
-    <div class="text-xs font-extrabold text-slate-900">Koi madad ya sujhav chahiye?</div>
-    <p class="text-[11px] text-slate-600 leading-snug mt-0.5">Duty lagane, OT bharne ya kisi bhi feature me koi dikkat ho toh <button type="button" onclick="switchTab('contact')" class="font-extrabold text-indigo-700 underline underline-offset-2">Contact Us</button> me hamein batayein.</p>
+    <div class="text-xs font-extrabold text-slate-900">कोई मदद या सुझाव चाहिए?</div>
+    <p class="text-[11px] text-slate-600 leading-snug mt-0.5">ड्यूटी लगाने, OT भरने या किसी भी फ़ीचर में कोई दिक्कत हो तो <button type="button" onclick="switchTab('contact')" class="font-extrabold text-indigo-700 underline underline-offset-2">Contact Us</button> में हमें ज़रूर बताएं।</p>
    </div>
   </div>
   <button type="button" onclick="dismissHomeHelpBanner()" aria-label="Close" class="w-6 h-6 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center shrink-0 text-xs font-bold">✕</button>
@@ -1965,13 +1965,20 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       const startIso = ($('pf-cycle-start')?.value) || formatDateISO(new Date());
       const startMs = Date.parse(startIso + 'T00:00:00Z');
       const previewItems = [];
-      for (let i = 0; i < Math.min(10, seq.length); i++) {
-        const dIso = new Date(startMs + i * 86400000).toISOString().slice(0, 10);
-        const s = seq[i];
+      for (let offset = -3; offset <= 7; offset++) {
+        const dIso = new Date(startMs + offset * 86400000).toISOString().slice(0, 10);
+        const idx = ((offset % seq.length) + seq.length) % seq.length;
+        const s = seq[idx];
         const code = s.code === 'REST' ? 'R' : s.code;
-        previewItems.push(`<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-700">${formatDateDDMMYYYY(dIso).slice(0, 5)} <b>${code}</b></span>`);
+        const isStart = offset === 0;
+        const cls = isStart
+          ? 'px-1.5 py-0.5 rounded bg-indigo-600 border border-indigo-700 text-[10px] font-extrabold text-white'
+          : (offset < 0
+            ? 'px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-semibold text-slate-500'
+            : 'px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold text-slate-700');
+        previewItems.push(`<span class="${cls}">${formatDateDDMMYYYY(dIso).slice(0, 5)} <b>${code}</b></span>`);
       }
-      prevEl.innerHTML = `<div class="text-[10px] font-bold text-slate-600 mb-1">Total Cycle: ${seq.length} din • Shuru ke din:</div><div class="flex flex-wrap gap-1">${previewItems.join('')}</div>`;
+      prevEl.innerHTML = `<div class="text-[10px] font-bold text-slate-600 mb-1">Total Cycle: ${seq.length} दिन • पीछे और आगे का प्रीव्यू:</div><div class="flex flex-wrap gap-1">${previewItems.join('')}</div>`;
     }
     function setCyclePatternValue(val) {
       const inp = $('pf-cycle-pattern');
@@ -2041,7 +2048,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           </div>
         </div>
         <div id="pf-roster-cycle-box" class="${mode === 'cycle' ? '' : 'hidden'} space-y-2.5">
-          <div><label class="block text-[10px] font-semibold text-slate-600 mb-1">Cycle Start Date (Jis din se cycle shuru hui)</label><input id="pf-cycle-start" type="date" value="${esc(rc.cycleStart || '')}" onchange="renderCycleBuilderUI()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm"></div>
+          <div><label class="block text-[10px] font-semibold text-slate-600 mb-1">Cycle Start Date (जहाँ से ड्यूटी शुरू हो — आगे और पीछे दोनों गिनेगा)</label><input id="pf-cycle-start" type="date" value="${esc(rc.cycleStart || formatDateISO(new Date()))}" onchange="renderCycleBuilderUI()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-semibold"></div>
           <div>
             <label class="block text-[10px] font-semibold text-slate-600 mb-1">Custom Cycle Pattern (jaise: 6M 1R 6N 2R 6E 1R)</label>
             <input id="pf-cycle-pattern" type="text" value="${esc(pat)}" oninput="renderCycleBuilderUI()" placeholder="6M 1R 6E 1R 6N 1R" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-mono uppercase">
@@ -4262,6 +4269,20 @@ function setLang(l) { LANG = l; try { localStorage.setItem('rsc_lang', l); } cat
  </div>
 </div>
 
+<div id="lp-pick-modal" class="hidden fixed inset-0 z-[195] bg-slate-950/60 p-4 flex items-center justify-center no-print" onclick="if(event.target===this)this.classList.add('hidden')">
+ <div class="bg-white rounded-2xl max-w-xs w-full p-4 space-y-3 shadow-2xl border border-slate-200">
+  <div class="flex items-center justify-between gap-2">
+   <div>
+    <h4 class="font-extrabold text-sm text-slate-900">Leave Choose Karein</h4>
+    <p id="lp-pick-date" class="text-xs font-bold text-indigo-700 mt-0.5"></p>
+   </div>
+   <button type="button" onclick="$('lp-pick-modal').classList.add('hidden')" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs">✕</button>
+  </div>
+  <div id="lp-pick-options" class="grid grid-cols-2 gap-2"></div>
+  <button type="button" onclick="applyLpDatePick('CLR')" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs">Clear / Remove Leave</button>
+ </div>
+</div>
+
 <div id="ot-period-modal" class="hidden fixed inset-0 z-[185] bg-slate-950/60 p-3 flex items-center justify-center no-print" onclick="if(event.target===this)this.classList.add('hidden')">
  <div class="bg-white rounded-2xl max-w-xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
   <div class="px-4 py-3 bg-indigo-950 text-white flex items-center justify-between shrink-0">
@@ -4569,7 +4590,7 @@ function saveRosterFromSettings(){
   fixedFrom:($('pf-ros-from')?.value||'08:00').trim(),
   fixedTo:($('pf-ros-to')?.value||'17:00').trim(),
   restDay:$('pf-rest-day')?$('pf-rest-day').value:'0',
-  cycleStart:$('pf-cycle-start')?.value||'',
+  cycleStart:$('pf-cycle-start')?.value||formatDateISO(new Date()),
   cyclePattern:cleanPat||getEffectiveCyclePattern(appState.rosterConfig)
  };
  _settingsRosterEditing=false;
@@ -5886,6 +5907,39 @@ function validateLeavePlan(){
  if(crCount>3) return {ok:false,msg:'Rule Violation: Ek baar me maximum 3 din CR hi le sakte hain.'};
  return {ok:true,msg:`Valid Leave Plan (${seq.length} days) — Master Circular No. 15 ke hisaab se sahi hai!`};
 }
+let _lpPickIso = '';
+function openLpDatePicker(iso) {
+  _lpPickIso = iso;
+  const dt = $('lp-pick-date'), box = $('lp-pick-options');
+  if (!dt || !box) return;
+  dt.textContent = formatDateDDMMYYYY(iso);
+  const cur = lpPlan[iso] || '';
+  const opts = [
+    ['CL', 'CL (Casual)'],
+    ['LAP', 'LAP'],
+    ['LHAP', 'LHAP'],
+    ['CR', 'CR'],
+    ['SICK', 'SICK'],
+    ['NH', 'NH'],
+    ['REST', 'REST']
+  ];
+  box.innerHTML = opts.map(([code, lbl]) => {
+    const col = getLeaveColor(code);
+    const active = cur === code;
+    return `<button type="button" onclick="applyLpDatePick('${code}')" class="py-2 px-2.5 rounded-xl border text-xs font-extrabold transition text-center" style="background:${active ? col : (col + '18')};color:${active ? '#ffffff' : col};border-color:${col}">${lbl}</button>`;
+  }).join('');
+  $('lp-pick-modal').classList.remove('hidden');
+}
+function applyLpDatePick(code) {
+  if (!_lpPickIso) return;
+  if (code === 'CLR') delete lpPlan[_lpPickIso];
+  else {
+    lpPlan[_lpPickIso] = code;
+    lpSetType(code);
+  }
+  $('lp-pick-modal').classList.add('hidden');
+  renderLeavePlanner();
+}
 function renderLeavePlanner(){
  $('lp-month-title').textContent=MONTHS[lpMonth]+' '+lpYear;
  const first=new Date(lpYear,lpMonth,1).getDay(), days=new Date(lpYear,lpMonth+1,0).getDate();
@@ -5899,7 +5953,7 @@ function renderLeavePlanner(){
   b.className='p-1.5 rounded-lg border text-center text-xs font-bold '+(t?'text-white':'bg-slate-50 text-slate-800 border-slate-200');
   if(t){b.style.background=col;b.style.borderColor=col;}
   b.innerHTML=`<div>${d}</div><div class="text-[9px]">${t||'+'}</div>`;
-  b.onclick=()=>{if(lpCurType==='CLR')delete lpPlan[iso];else lpPlan[iso]=lpCurType;renderLeavePlanner();};
+  b.onclick=()=>openLpDatePicker(iso);
   g.appendChild(b);
  }
  const v=validateLeavePlan(), st=$('lp-rule-status');
@@ -6720,11 +6774,11 @@ Neeche diye gaye buttons par tap karein ya apna sawal Hindi/Hinglish me likhein/
 <div id="push-optin-modal" class="hidden fixed inset-0 z-[192] bg-slate-950/60 p-4 flex items-center justify-center no-print" onclick="if(event.target===this)dismissPushOptin()">
   <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3.5 shadow-2xl border border-slate-200 text-center">
     <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-bell"></i></div>
-    <h3 class="font-extrabold text-base text-slate-900">Shift Reminders ON Karein?</h3>
-    <p class="text-xs text-slate-600 leading-relaxed">Aapke <b>Roster Schedule</b> ke hisab se sahi time par notification milegi — taaki koi bhi Duty ya OT miss na ho.</p>
+    <h3 class="font-extrabold text-base text-slate-900">शिफ्ट रिमाइंडर ON करें?</h3>
+    <p class="text-xs text-slate-600 leading-relaxed">आपके <b>रोस्टर शेड्यूल</b> के हिसाब से सही समय पर हिंदी में नोटिफिकेशन मिलेगी — ताकि कोई भी ड्यूटी या OT मिस न हो।</p>
     <div class="flex gap-2 pt-1">
-      <button type="button" onclick="dismissPushOptin()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs">Baad me</button>
-      <button type="button" onclick="acceptPushOptin()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm">Allow Notifications</button>
+      <button type="button" onclick="dismissPushOptin()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs">बाद में</button>
+      <button type="button" onclick="acceptPushOptin()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm">नोटिफिकेशन ON करें</button>
     </div>
   </div>
 </div>
