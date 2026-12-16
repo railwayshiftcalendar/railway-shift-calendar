@@ -84,10 +84,46 @@
       body * {
         visibility: hidden !important;
       }
-      body:not(.printing-report) #printable-ot-area,
-      body:not(.printing-report) #printable-ot-area * {
+      body:not(.printing-report):not(.printing-ta) #printable-ot-area,
+      body:not(.printing-report):not(.printing-ta) #printable-ot-area * {
         visibility: visible !important;
       }
+      body.printing-ta > *:not(#ta-print-modal) {
+        display: none !important;
+      }
+      body.printing-ta #ta-print-modal {
+        position: static !important;
+        display: block !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.printing-ta #ta-print-modal > div {
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+      body.printing-ta #ta-print-modal .no-print {
+        display: none !important;
+      }
+      body.printing-ta #ta-print-modal,
+      body.printing-ta #printable-ta-area,
+      body.printing-ta #printable-ta-area * {
+        visibility: visible !important;
+      }
+      body.printing-ta #printable-ta-area {
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 4mm !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .ta-page-break { page-break-before: always; break-before: page; }
       body.printing-report #report-print-root,
       body.printing-report #report-print-root * {
         visibility: visible !important;
@@ -346,7 +382,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           <i class="fa-regular fa-calendar-days"></i> 1. Shift Calendar
         </button>
         <button onclick="switchTab('ot')" id="nav-desk-ot" class="nav-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 text-indigo-200 hover:text-white">
-          <i class="fa-solid fa-file-invoice"></i> 2. OT Management
+          <i class="fa-solid fa-file-invoice"></i> 2. OT/TA Management
         </button>
         <button onclick="switchTab('calculator')" id="nav-desk-calculator" class="nav-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 text-indigo-200 hover:text-white">
           <i class="fa-solid fa-calculator"></i> 3. OT Calculator
@@ -389,7 +425,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       <div class="flex items-center gap-1 overflow-x-auto">
         <button onclick="switchTab('home')" id="desk-subnav-home" class="desk-subnav-btn px-3.5 py-3 text-sm font-semibold text-slate-600 hover:text-indigo-700 border-b-2 border-transparent flex items-center gap-2 transition whitespace-nowrap"><i class="fa-solid fa-house"></i> Home</button>
         <button onclick="switchTab('calendar')" id="desk-subnav-calendar" class="desk-subnav-btn px-3.5 py-3 text-sm font-bold text-indigo-700 border-b-2 border-indigo-600 flex items-center gap-2 transition whitespace-nowrap"><i class="fa-regular fa-calendar-days"></i> Shift Calendar</button>
-        <button onclick="switchTab('ot')" id="desk-subnav-ot" class="desk-subnav-btn px-3.5 py-3 text-sm font-semibold text-slate-600 hover:text-indigo-700 border-b-2 border-transparent flex items-center gap-2 transition whitespace-nowrap"><i class="fa-solid fa-clock"></i> OT Management</button>
+        <button onclick="switchTab('ot')" id="desk-subnav-ot" class="desk-subnav-btn px-3.5 py-3 text-sm font-semibold text-slate-600 hover:text-indigo-700 border-b-2 border-transparent flex items-center gap-2 transition whitespace-nowrap"><i class="fa-solid fa-clock"></i> OT/TA Management</button>
         <button onclick="switchTab('calculator')" id="desk-subnav-calculator" class="desk-subnav-btn px-3.5 py-3 text-sm font-semibold text-slate-600 hover:text-indigo-700 border-b-2 border-transparent flex items-center gap-2 transition whitespace-nowrap"><i class="fa-solid fa-calculator"></i> OT Calculator</button>
         <button onclick="switchTab('report')" id="desk-subnav-report" class="desk-subnav-btn px-3.5 py-3 text-sm font-semibold text-slate-600 hover:text-indigo-700 border-b-2 border-transparent flex items-center gap-2 transition whitespace-nowrap"><i class="fa-solid fa-chart-column"></i> Reports</button>
         <button onclick="switchTab('profile')" id="desk-subnav-profile" class="desk-subnav-btn px-3.5 py-3 text-sm font-semibold text-slate-600 hover:text-indigo-700 border-b-2 border-transparent flex items-center gap-2 transition whitespace-nowrap"><i class="fa-regular fa-user"></i> Profile</button>
@@ -615,9 +651,18 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
     <!-- PAGE 2: 14-DAY OT & CENTRAL RAILWAY FORM                  -->
     <!-- ========================================================= -->
     <section id="page-ot" class="hidden space-y-5">
-      <div class="inline-flex bg-white border border-slate-200 rounded-xl p-1 gap-1">
-        <button id="ots-main" onclick="otSub('main')"></button><button id="ots-hist" onclick="otSub('hist')"></button>
+      <div class="flex flex-col items-center gap-2.5">
+        <div class="w-full flex justify-center">
+          <div class="inline-flex bg-indigo-950/90 border border-indigo-800 rounded-2xl p-1.5 gap-1.5 shadow-sm">
+            <button id="mode-btn-ot" type="button" onclick="switchOtTaMode('ot')" class="min-w-[145px] sm:min-w-[180px] px-5 py-2.5 rounded-xl text-sm sm:text-base font-extrabold bg-white text-indigo-950 shadow-xs transition text-center">OT Management</button>
+            <button id="mode-btn-ta" type="button" onclick="switchOtTaMode('ta')" class="min-w-[145px] sm:min-w-[180px] px-5 py-2.5 rounded-xl text-sm sm:text-base font-extrabold text-indigo-200 hover:text-white transition text-center">TA Management</button>
+          </div>
+        </div>
+        <div id="ot-subtabs-wrap" class="inline-flex bg-white border border-slate-200 rounded-xl p-1 gap-1 self-start">
+          <button id="ots-main" onclick="otSub('main')"></button><button id="ots-hist" onclick="otSub('hist')"></button>
+        </div>
       </div>
+      <div id="ot-section-wrap" class="space-y-5">
       <div id="ot-main" class="space-y-5">
 
       <!-- 14-Day Period & Summary Card -->
@@ -779,6 +824,17 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           <div class="flex justify-between px-3 py-2 bg-emerald-100/80 text-emerald-950 border-t border-emerald-300"><span>Extra OT Hrs:</span><span><span id="ot-foot-extra" class="text-emerald-800">00:00</span> <span id="ot-foot-extra-note" class="text-[10px]"></span></span></div>
         </div>
       </div>
+
+      <!-- Bottom Quick Edit OT Form Option -->
+      <div class="bg-amber-50/80 rounded-2xl border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h4 class="text-xs sm:text-sm font-extrabold text-amber-950"><i class="fa-solid fa-pen-to-square text-amber-600 mr-1.5"></i>OT Form me kuch change karna ho?</h4>
+          <p class="text-[11px] text-amber-800">Print ya Share se pehle OT Form (G227F/A) ke kisi bhi box ko seedhe edit karein.</p>
+        </div>
+        <button type="button" onclick="openPrintPreviewModal(true)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm shrink-0">
+          <i class="fa-solid fa-pen"></i> Edit OT Form
+        </button>
+      </div>
     </div>
       <div id="ot-history" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
         <div class="flex flex-wrap items-center gap-3"><h3 class="font-bold text-slate-900"><i class="fa-solid fa-clock-rotate-left text-indigo-600"></i> OT History (14-day periods)</h3>
@@ -787,6 +843,254 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
         <div class="rounded-xl border border-slate-200 overflow-hidden"><table class="w-full text-[11px] sm:text-xs text-left table-fixed"><thead class="bg-slate-100 text-[10px] sm:text-xs"><tr><th class="p-1.5 w-[7%]"><input type="checkbox" onchange="document.querySelectorAll('.hist-cb').forEach(c=>c.checked=this.checked);histSel()"></th><th class="p-1.5 w-[31%]">Period</th><th class="p-1.5 w-[15%] text-right">Duty</th><th class="p-1.5 w-[15%] text-right">OT</th><th class="p-1.5 w-[16%] text-right">Amt</th><th class="p-1.5 w-[16%] text-center">Status</th></tr></thead><tbody id="hist-body" class="divide-y"></tbody><tfoot id="hist-foot" class="font-extrabold"></tfoot></table></div>
         <p class="text-[11px] text-slate-500">Checkbox se ek ya zyada period chuno — neeche Selected total aayega. Amount Calculator ki current rate se.</p>
       </div>
+      </div><!-- /#ot-section-wrap -->
+
+      <!-- ==================== TA JOURNAL SECTION ==================== -->
+      <div id="ta-main" class="hidden space-y-5">
+        <!-- TA Top Header & Profile Config Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-train text-indigo-600"></i> TA Journal (Travelling Allowance)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Central Railway GA 31 SRC/G 1677 • Auto Nearby Stations, Train Timing &amp; 30/70/100% Rate</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1 bg-white border border-slate-300 rounded-xl px-1.5 py-1 shadow-xs">
+                <input type="hidden" id="ta-month" />
+                <button type="button" onclick="shiftTaMonth(-1)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 text-xs" title="Previous Month"><i class="fa-solid fa-chevron-left"></i></button>
+                <select id="ta-month-sel" onchange="onTaMonthDropdownChange()" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-extrabold text-slate-800 focus:outline-none">
+                  <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option><option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option><option value="07">Jul</option><option value="08">Aug</option><option value="09">Sep</option><option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+                </select>
+                <select id="ta-year-sel" onchange="onTaMonthDropdownChange()" class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-extrabold text-slate-800 focus:outline-none"></select>
+                <button type="button" onclick="shiftTaMonth(1)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 text-xs" title="Next Month"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <button type="button" onclick="openTaPrintModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-print"></i> TA Form Print / PDF
+              </button>
+              <button type="button" onclick="shareTaPdf()" class="px-3.5 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm">
+                <i class="fa-brands fa-whatsapp"></i> Share PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick HQ & Pay Level Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">HQ / Working Station</label>
+              <button type="button" onclick="openTaStationPicker('hq')" class="w-full text-left rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs font-extrabold text-indigo-950 flex items-center justify-between gap-1">
+                <span id="ta-hq-disp" class="truncate">KYN - Kalyan Jn</span>
+                <i class="fa-solid fa-location-dot text-indigo-600 shrink-0"></i>
+              </button>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Pay Level (7th CPC)</label>
+              <select id="ta-pay-level" onchange="onTaPayLevelChange()" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-800">
+                <option value="1">Level 1 (₹625)</option>
+                <option value="2">Level 2 (₹625)</option>
+                <option value="3">Level 3 (₹625)</option>
+                <option value="4">Level 4 (₹625)</option>
+                <option value="5">Level 5 (₹625)</option>
+                <option value="6">Level 6 (₹1000)</option>
+                <option value="7">Level 7 (₹1000)</option>
+                <option value="8">Level 8 (₹1000)</option>
+                <option value="9">Level 9 (₹1125)</option>
+                <option value="10">Level 10 (₹1125)</option>
+                <option value="11">Level 11 (₹1125)</option>
+                <option value="12">Level 12 (₹1250)</option>
+                <option value="13">Level 13 (₹1250)</option>
+                <option value="14">Level 14+ (₹1500)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">100% TA Rate (₹)</label>
+              <input type="number" step="0.01" id="ta-daily-rate" onchange="saveTaHeaderCfg();onTaPctSelect(taSelectedPct)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-extrabold text-slate-900" placeholder="625" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Form Details</label>
+              <button type="button" onclick="$('ta-hdr-details').classList.toggle('hidden')" class="w-full rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 flex items-center justify-between">
+                <span>Bill Unit / Aadhaar</span>
+                <i class="fa-solid fa-chevron-down text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible TA Form Header Details -->
+          <div id="ta-hdr-details" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs">
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Railway Zone</label><input id="ta-zone" oninput="saveTaHeaderCfg()" placeholder="CENTRAL RAILWAY" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Branch</label><input id="ta-branch" oninput="saveTaHeaderCfg()" placeholder="Operating / Electrical" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Division / District</label><input id="ta-division" oninput="saveTaHeaderCfg()" placeholder="Mumbai (CSMT)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Rules by which governed</label><input id="ta-rules" oninput="saveTaHeaderCfg()" placeholder="Railway TA Rules" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Name (Shri/Smt)</label><input id="ta-emp-name" oninput="saveTaHeaderCfg()" placeholder="Employee Name" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Designation</label><input id="ta-desig" oninput="saveTaHeaderCfg()" placeholder="Designation" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Basic Pay (₹)</label><input id="ta-pay" oninput="saveTaHeaderCfg()" placeholder="Pay" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Bill Unit</label><input id="ta-bill-unit" oninput="saveTaHeaderCfg()" placeholder="Bill Unit No." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold" /></div>
+            <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Aadhaar No. <span class="text-rose-600">(Not saved • Privacy safe)</span></label><input id="ta-aadhaar" maxlength="14" placeholder="XXXX XXXX XXXX (Print se pehle bharein)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold" /></div>
+          </div>
+        </div>
+
+        <!-- Add / Edit TA Entry Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 id="ta-form-title" class="font-extrabold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-plus-circle text-indigo-600"></i> Add TA Journey Entry
+            </h3>
+            <button type="button" id="ta-cancel-edit-btn" onclick="resetTaForm()" class="hidden text-xs font-bold text-rose-600 underline">Cancel Edit</button>
+          </div>
+          <div id="ta-recent-wrap" class="hidden space-y-1">
+            <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wide">1-Tap Frequent Routes</div>
+            <div id="ta-recent-routes" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Date Picker via Calendar Window -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">1. Date (Tap to open Calendar with Duty)</label>
+              <button type="button" onclick="openTaCalendarModal()" class="w-full rounded-xl border-2 border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 px-3 py-2.5 flex items-center justify-between gap-2 text-left transition">
+                <div class="flex items-center gap-2 min-w-0">
+                  <i class="fa-regular fa-calendar-days text-indigo-600"></i>
+                  <span id="ta-date-disp" class="text-sm font-extrabold text-slate-900 font-mono">Select Date</span>
+                  <span id="ta-date-shift-badge" class="hidden px-2 py-0.5 rounded-md text-[10px] font-extrabold text-white"></span>
+                </div>
+                <span class="text-[11px] font-bold text-indigo-700 shrink-0">Pick</span>
+              </button>
+              <input type="hidden" id="ta-date-iso" />
+            </div>
+
+            <!-- Station From -->
+            <div class="relative">
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. Station From (Type or Select)</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="ta-from" autocomplete="off" oninput="onTaStationType('from')" onfocus="onTaStationType('from')" placeholder="e.g. CLA - Kurla" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900" />
+                <button type="button" onclick="openTaStationPicker('from')" class="px-3 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-extrabold shrink-0">Select</button>
+              </div>
+              <div id="ta-from-dd" class="hidden absolute left-0 right-0 top-full mt-1 z-40 bg-white border border-slate-200 rounded-xl shadow-xl max-h-52 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+
+            <!-- Station To -->
+            <div class="relative">
+              <label class="block text-xs font-bold text-slate-700 mb-1">3. Station To (Type or Select)</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="ta-to" autocomplete="off" oninput="onTaStationType('to')" onfocus="onTaStationType('to')" placeholder="e.g. KYN - Kalyan" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900" />
+                <button type="button" onclick="openTaStationPicker('to')" class="px-3 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-extrabold shrink-0">Select</button>
+              </div>
+              <div id="ta-to-dd" class="hidden absolute left-0 right-0 top-full mt-1 z-40 bg-white border border-slate-200 rounded-xl shadow-xl max-h-52 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+          </div>
+
+          <!-- Train Selection + Timings + Kms -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">4. Train No. / Local (Select or Manual)</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="ta-train" placeholder="Train No. / Local" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900" />
+                
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Time Left (Prasthan)</label>
+              <input type="time" id="ta-left" onchange="autoSuggestTaPct()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Time Arrived (Aagman)</label>
+              <input type="time" id="ta-arrived" onchange="autoSuggestTaPct()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kms (Horizontal &gt; 8 Km)</label>
+              <div class="flex items-center gap-2">
+                <input type="number" id="ta-kms" min="0" placeholder="Kms" oninput="onTaKmsInput()" class="w-24 rounded-xl border border-slate-300 px-3 py-2 text-sm font-extrabold text-slate-900" />
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-[11px] font-extrabold text-emerald-800 whitespace-nowrap cursor-pointer">
+                  <input type="checkbox" id="ta-gt8km" checked class="accent-emerald-600" /> &gt; 8 Km
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- TA % (Day/Night) & Auto Rate & Object of Journey -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">5. Day/Night (TA Percentage %)</label>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" id="ta-pct-30" onclick="onTaPctSelect(30)" class="py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-700">30%</button>
+                <button type="button" id="ta-pct-70" onclick="onTaPctSelect(70)" class="py-2 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-700">70%</button>
+                <button type="button" id="ta-pct-100" onclick="onTaPctSelect(100)" class="py-2 rounded-xl border border-indigo-600 bg-indigo-600 text-xs font-extrabold text-white">100%</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">6. Rate / Amount (₹ Auto + Editable)</label>
+              <input type="number" step="0.01" id="ta-rate" min="0" placeholder="₹" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-extrabold text-emerald-700 bg-emerald-50/40" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">7. Object of Journey (Reason / Remark)</label>
+              <input type="text" id="ta-object" placeholder="On Duty / Relief / Training..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900" />
+            </div>
+          </div>
+
+          <!-- Quick Object of Journey Chips -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="$('ta-object').value='On Duty'" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 text-[11px] font-bold text-slate-700">On Duty</button>
+            <button type="button" onclick="$('ta-object').value='Relief / Breakdown Duty'" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 text-[11px] font-bold text-slate-700">Relief / Breakdown</button>
+            <button type="button" onclick="$('ta-object').value='Training / Refresher Course'" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 text-[11px] font-bold text-slate-700">Training</button>
+            <button type="button" onclick="$('ta-object').value='PME / Medical Exam'" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 text-[11px] font-bold text-slate-700">PME / Medical</button>
+            <button type="button" onclick="$('ta-object').value='Inspection / Special Duty'" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 text-[11px] font-bold text-slate-700">Inspection</button>
+            <button type="button" onclick="$('ta-object').value='Return to HQ'" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 text-[11px] font-bold text-slate-700">Return to HQ</button>
+          </div>
+
+          <!-- Collapsible Optional Col 11 & 12 -->
+          <div>
+            <button type="button" onclick="$('ta-opt-cols').classList.toggle('hidden')" class="text-[11px] font-bold text-slate-500 hover:text-indigo-700 flex items-center gap-1">
+              <i class="fa-solid fa-sliders"></i> Optional Fields (Col 11 Conveyance / Col 12 Ref 20)
+            </button>
+            <div id="ta-opt-cols" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+              <input type="text" id="ta-conv" placeholder="Col 11: Private/Public Conveyance (Optional)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700" />
+              <input type="text" id="ta-ref20" placeholder="Col 12: Ref to Item 20 (Optional)" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700" />
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-3">
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-900 cursor-pointer">
+                  <input type="checkbox" id="ta-auto-return" checked class="accent-indigo-600" onchange="toggleTaAutoReturn(this.checked)" />
+                  Auto Return
+                </label>
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 cursor-pointer">
+                  <input type="checkbox" id="ta-is-halt" class="accent-amber-600" onchange="if(this.checked){if($('ta-auto-return'))$('ta-auto-return').checked=false;toggleTaAutoReturn(false);}" />
+                  Halt Only (वहीं रुके)
+                </label>
+              </div>
+              <button type="button" onclick="saveTaEntry()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-sm flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i> <span id="ta-save-btn-txt">Save TA Entry</span>
+              </button>
+            </div>
+
+            <!-- Editable Return Journey Panel -->
+            <div id="ta-ret-panel" class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2">
+              <div class="text-[11px] font-extrabold text-indigo-900 flex items-center gap-1.5"><i class="fa-solid fa-rotate-left"></i> Return Journey Details (Auto-filled • Editable)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
+                <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Return Date</label><input type="date" id="ta-return-date" onchange="onTaReturnDateChange()" class="w-full rounded-lg border border-indigo-200 bg-white px-2 py-1.5 font-bold" /></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Return From</label><input type="text" id="ta-ret-from" placeholder="From" class="w-full rounded-lg border border-indigo-200 bg-white px-2 py-1.5 font-bold" /></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Return To</label><input type="text" id="ta-ret-to" placeholder="To" class="w-full rounded-lg border border-indigo-200 bg-white px-2 py-1.5 font-bold" /></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Return Train</label><input type="text" id="ta-ret-train" placeholder="Train No." class="w-full rounded-lg border border-indigo-200 bg-white px-2 py-1.5 font-bold" /></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Return Left</label><input type="time" id="ta-ret-left" class="w-full rounded-lg border border-indigo-200 bg-white px-2 py-1.5 font-bold" /></div>
+                <div><label class="block text-[10px] font-bold text-slate-500 mb-0.5">Return Arrived</label><input type="time" id="ta-ret-arrived" class="w-full rounded-lg border border-indigo-200 bg-white px-2 py-1.5 font-bold" /></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved TA Entries for Selected Month -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Saved TA Journeys (<span id="ta-month-label">Month</span>)</h3>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">Total: ₹<span id="ta-total-amt">0</span></span>
+            </div>
+          </div>
+          <div id="ta-entries-list" class="space-y-2"></div>
+        </div>
+      </div><!-- /#ta-main -->
     </section>
 
     <!-- ========================================================= -->
@@ -1137,7 +1441,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
   <nav id="rsc-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 h-16 flex items-center justify-around px-1 z-30 shadow-lg no-print">
    <button onclick="switchTab('calendar')" class="flex-1 flex flex-col items-center text-slate-500"><i class="fa-regular fa-calendar-days text-lg"></i><span class="text-[10px]">Calendar</span></button>
    <button onclick="switchTab('home')" class="flex-1 flex flex-col items-center text-slate-500"><i class="fa-solid fa-house text-lg"></i><span class="text-[10px]">Home</span></button>
-   <button onclick="switchTab('ot')" class="flex-1 flex flex-col items-center text-slate-500 min-w-0"><i class="fa-solid fa-file-invoice text-lg"></i><span class="text-[9px] leading-tight text-center">OT Management</span></button>
+   <button onclick="switchTab('ot')" class="flex-1 flex flex-col items-center text-slate-500 min-w-0"><i class="fa-solid fa-file-invoice text-lg"></i><span class="text-[9px] leading-tight text-center">OT/TA Management</span></button>
    <button onclick="switchTab('calculator')" class="flex-1 flex flex-col items-center text-slate-500"><i class="fa-solid fa-calculator text-lg"></i><span class="text-[10px]">Calculator</span></button>
    <button onclick="switchTab('report')" class="flex-1 flex flex-col items-center text-slate-500"><i class="fa-solid fa-chart-pie text-lg"></i><span class="text-[10px]">Report</span></button>
    <button onclick="openSettingsDrawer()" class="flex-1 flex flex-col items-center text-slate-500"><i class="fa-solid fa-gear text-lg"></i><span class="text-[10px]">Settings</span></button>
@@ -1298,6 +1602,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           <i class="fa-solid fa-trash-can"></i> Clear
         </button>
         <div class="flex items-center gap-2">
+          <button type="button" onclick="openTaFromDrawer()" class="px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-train"></i> + Add TA</button>
           <button type="button" onclick="closeDateDrawer()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold">Cancel</button>
         </div>
       </div>
@@ -1448,7 +1753,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
   <!-- Exact Format of New OT Form Central Railway.pdf           -->
   <!-- ========================================================= -->
   <div id="print-preview-modal" class="fixed inset-0 z-[70] hidden bg-slate-900/75 overflow-y-auto p-2 sm:p-6">
-    <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-300">
+    <div class="max-w-6xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-300">
       <div class="bg-indigo-950 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 no-print">
         <div class="flex items-center gap-2.5">
           <i class="fa-solid fa-file-pdf text-emerald-400 text-lg"></i>
@@ -1457,7 +1762,10 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
             <p class="text-[11px] text-indigo-300">Exact bilingual PDF format — Auto-filled with Total Duty, -96:00 Roster & Extra OT</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="ot-form-edit-btn" onclick="toggleOtFormEdit()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
+            <i class="fa-solid fa-pen"></i> <span>Edit Form</span>
+          </button>
           <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
             <i class="fa-solid fa-print"></i> Print / Save PDF
           </button>
@@ -1777,7 +2085,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
     }
 
     const AADHAAR_BLANK = '[Aadhaar Redacted]';
-    function stripAadhaar(o) { const c = JSON.parse(JSON.stringify(o)); if (c.empDetails) c.empDetails.aadhaar = AADHAAR_BLANK; if (c.profile) delete c.profile.aadhaar; return c; }
+    function stripAadhaar(o) { const c = JSON.parse(JSON.stringify(o)); if (c.empDetails) c.empDetails.aadhaar = AADHAAR_BLANK; if (c.profile) delete c.profile.aadhaar; if (c.taSettings) delete c.taSettings.aadhaar; return c; }
     let undoStack = [], undoCur = null;
     function undoSnap() { return JSON.stringify({ entries: appState.entries, presets: appState.presets }); }
     function updUndoBtn() { const b = document.getElementById('cm-undo'); if (!b) return; b.disabled = !undoStack.length; b.classList.toggle('opacity-40', !undoStack.length); b.innerHTML = '<i class="fa-solid fa-rotate-left"></i> Undo' + (undoStack.length ? ' (' + undoStack.length + ')' : ''); }
@@ -1934,6 +2242,13 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
     function getEntryExtraMinutes(iso, entry) {
       if (!entry || entry.type !== 'duty') return 0;
       if (isRestRosterDay(iso, entry)) return getEntryCountedMinutes(entry, true);
+      return Number(entry.extraMinutes || 0);
+    }
+    function getCalendarDisplayOtMinutes(iso, entry) {
+      if (!entry || entry.type !== 'duty') return 0;
+      if (isRestRosterDay(iso, entry)) {
+        return Math.max(0, Number(entry.extraMinutes || getEntryCountedMinutes(entry, true) || 0) - 480);
+      }
       return Number(entry.extraMinutes || 0);
     }
     function getRosterSummaryText() {
@@ -2250,7 +2565,16 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           badgeHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] sm:text-xs font-extrabold text-white shadow-xs" style="background:${color}">${entry.code}</span>`;
 
           if (entry.type === 'duty') {
-            const extMins = getEntryExtraMinutes(iso, entry);
+            const extMins = isRestRosterDay(iso, entry)
+              ? (() => {
+                  const ef = calcDurationMinutes(entry.extFrom, entry.extTo) || 0;
+                  if (ef > 0) return ef;
+                  const rm = calcDurationMinutes(entry.rosFrom, entry.rosTo) || 480;
+                  const am = calcDurationMinutes(entry.actFrom, entry.actTo) || 0;
+                  const p2 = calcDurationMinutes(entry.p2From, entry.p2To) || 0;
+                  return Math.max(0, (am > 0 ? am - rm : 0) + p2);
+                })()
+              : getEntryExtraMinutes(iso, entry);
             const extBadge = extMins > 0
               ? `<span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-100 px-1 rounded">+${formatMinutesHHMM(extMins)}</span>`
               : '';
@@ -3319,12 +3643,40 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       });
 
     }
-    function openPrintPreviewModal() {
+    let otFormEditedInModal = false;
+    function setOtFormEditMode(on) {
+      const area = document.getElementById('printable-ot-area');
+      const btn = document.getElementById('ot-form-edit-btn');
+      if (!area) return;
+      area.contentEditable = on ? 'true' : 'false';
+      area.style.outline = on ? '2px dashed #f59e0b' : 'none';
+      if (btn) {
+        btn.className = on
+          ? 'px-3.5 py-2 rounded-xl bg-emerald-300 hover:bg-emerald-200 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow transition'
+          : 'px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow transition';
+        btn.innerHTML = on
+          ? '<i class="fa-solid fa-check"></i> <span>Done Editing</span>'
+          : '<i class="fa-solid fa-pen"></i> <span>Edit Form</span>';
+      }
+      if (on) {
+        area.oninput = () => { otFormEditedInModal = true; };
+        showToast('Ab aap OT Form par kahin bhi tap karke edit kar sakte hain');
+      }
+    }
+    function toggleOtFormEdit() {
+      const area = document.getElementById('printable-ot-area');
+      const isOn = area && area.contentEditable === 'true';
+      setOtFormEditMode(!isOn);
+    }
+    function openPrintPreviewModal(editMode) {
+      otFormEditedInModal = false;
       populatePrintableOtForm();
       document.getElementById('print-preview-modal').classList.remove('hidden');
+      setOtFormEditMode(Boolean(editMode));
     }
 
     function closePrintPreviewModal() {
+      setOtFormEditMode(false);
       document.getElementById('print-preview-modal').classList.add('hidden');
     }
 
@@ -3892,7 +4244,12 @@ function saveProfile() {
   const m = { name: 'name', empNo: 'empNo', pfNo: 'pf', station: 'station', dept: 'dept', desig: 'desig', rop: 'basicPay' }; // OT form aur calculators me auto-fill
   Object.entries(m).forEach(([e, k]) => { if (p[k] !== undefined) appState.empDetails[e] = p[k]; });
   if (p.basicPay !== undefined) appState.calcSettings.basic = Number(p.basicPay) || 0;
-  saveState(); initOtAndEmpForms(); if (typeof calculateOtAmount === 'function') calculateOtAmount(); if (typeof renderDesktopSidebars === 'function') renderDesktopSidebars(); paintAvatar(); profEdit = false; renderProfile(); showToast('Profile save ho gayi');
+  appState.taSettings = appState.taSettings || {};
+  const tm = { empName: 'name', desig: 'desig', branch: 'dept', division: 'division', pay: 'basicPay' };
+  Object.entries(tm).forEach(([tKey, pKey]) => { if (p[pKey] !== undefined && p[pKey] !== '') appState.taSettings[tKey] = p[pKey]; });
+  if (p.zone) appState.taSettings.zone = p.zone;
+  if (p.station) appState.taSettings.hqStation = p.station;
+  saveState(); initOtAndEmpForms(); if (typeof initTaSection === 'function') initTaSection(); if (typeof calculateOtAmount === 'function') calculateOtAmount(); if (typeof renderDesktopSidebars === 'function') renderDesktopSidebars(); paintAvatar(); profEdit = false; renderProfile(); showToast('Profile save ho gayi');
 }
 
 /* ---------- Contact Us + Updates (notifications) ---------- */
@@ -4716,7 +5073,8 @@ function renderCalendar(){
   const preset=e&&appState.presets.find(x=>x.code===e.code);const label=e?(e.code||preset?.code||'Duty'):'';
   const color=e?.color||'#8b5cf6';
   if(e&&!outside&&dIso!==today)cell.style.backgroundColor=color+'18';
-  const otHrs=e&&!outside&&e.extraMinutes>0?+(e.extraMinutes/60).toFixed(1):0;
+  const dispOtMins=e&&!outside?getCalendarDisplayOtMinutes(dIso,e):0;
+  const otHrs=dispOtMins>0?+(dispOtMins/60).toFixed(1):0;
   const otTag=otHrs?`<span class="rsc-ot-tag">+${otHrs}h</span>`:'';
   const bodyHtml=e&&!outside?`<div class="rsc-cell-bottom">${otTag}<span class="rsc-shift" style="background:${color}">${esc(label)}</span></div>`:(!outside?'<span class="rsc-plus">+</span>':'');
   cell.innerHTML=`<span class="rsc-date ${date.getDay()===0&&dIso!==today?'text-rose-600':''}">${date.getDate()}</span>${bodyHtml}`;
@@ -5471,7 +5829,7 @@ function canvasToPdfBlob(canvas){
  const bin=atob(b64);
  const imgBytes=new Uint8Array(bin.length);
  for(let i=0;i<bin.length;i++)imgBytes[i]=bin.charCodeAt(i);
- const w=canvas.width, h=canvas.height, pw=595, ph=Math.round(595*h/w);
+ const w=canvas.width, h=canvas.height, pw=(w>h?842:595), ph=Math.round(pw*h/w);
  const enc=s=>new TextEncoder().encode(s);
  const parts=[]; let off=0; const offs=[];
  const add=u=>{offs.push(off);parts.push(u);off+=u.length;};
@@ -5491,6 +5849,36 @@ function canvasToPdfBlob(canvas){
  parts.push(enc(xref));
  return new Blob(parts,{type:'application/pdf'});
 }
+function canvasesToPdfBlob(canvases){
+ if(!canvases||!canvases.length) return canvasToPdfBlob(document.createElement('canvas'));
+ if(canvases.length===1) return canvasToPdfBlob(canvases[0]);
+ const enc=s=>new TextEncoder().encode(s);
+ const parts=[enc('%PDF-1.4\n')], offs=[0]; let len=parts[0].length;
+ const addObj=arr=>{ offs.push(len); arr.forEach(a=>{ parts.push(a); len+=a.length; }); };
+ const n=canvases.length;
+ addObj([enc('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n')]);
+ const kids=canvases.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+ addObj([enc(`2 0 obj\n<< /Type /Pages /Kids [${kids}] /Count ${n} >>\nendobj\n`)]);
+ canvases.forEach((canvas,idx)=>{
+  const jpegUrl=canvas.toDataURL('image/jpeg',0.90);
+  const bin=atob(jpegUrl.split(',')[1]);
+  const imgBytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)imgBytes[i]=bin.charCodeAt(i);
+  const w=canvas.width, h=canvas.height, pw=595, ph=Math.round(595*h/w);
+  const pId=3+idx*3, cId=4+idx*3, iId=5+idx*3;
+  const content=`q\n${pw} 0 0 ${ph} 0 0 cm\n/Im0 Do\nQ\n`;
+  addObj([enc(`${pId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${iId} 0 R >> >> /Contents ${cId} 0 R >>\nendobj\n`)]);
+  addObj([enc(`${cId} 0 obj\n<< /Length ${content.length} >>\nstream\n${content}endstream\nendobj\n`)]);
+  addObj([enc(`${iId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`),imgBytes,enc('\nendstream\nendobj\n')]);
+ });
+ const totalObjs=offs.length;
+ const xrefOff=len;
+ let xref=`xref\n0 ${totalObjs}\n0000000000 65535 f \n`;
+ for(let i=1;i<totalObjs;i++) xref+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ xref+=`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefOff}\n%%EOF`;
+ parts.push(enc(xref));
+ return new Blob(parts,{type:'application/pdf'});
+}
 
 let _shareFile=null, _shareUrl=null, _shareCaption='';
 function openMediaShareModal(file, previewDataUrl, caption, isPdf){
@@ -5501,7 +5889,7 @@ function openMediaShareModal(file, previewDataUrl, caption, isPdf){
   m.onclick=ev=>{if(ev.target===m)m.classList.add('hidden');};
   m.innerHTML=`<div class="bg-white rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-2xl">
    <div class="flex items-center justify-between"><h3 id="ms-title" class="font-extrabold text-sm text-slate-900">Share</h3><button type="button" onclick="document.getElementById('media-share-modal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-slate-100 font-bold">✕</button></div>
-   <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 max-h-64 overflow-auto flex justify-center"><img id="ms-img" class="max-h-60 rounded-lg object-contain" alt="Preview" /></div>
+   <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 max-h-[55vh] overflow-auto flex justify-center"><img id="ms-img" class="max-h-[50vh] rounded-lg object-contain" alt="Preview" /></div>
    <div class="grid grid-cols-2 gap-2">
     <button type="button" id="ms-native-btn" onclick="triggerNativeFileShare()" class="py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold"><i class="fa-brands fa-whatsapp mr-1"></i>Share on WhatsApp</button>
     <a id="ms-dl-btn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold text-center"><i class="fa-solid fa-download mr-1"></i>Download</a>
@@ -5532,9 +5920,6 @@ async function triggerNativeFileShare(){
  showToast('File downloaded — WhatsApp me attach karke share karein');
 }
 async function shareFileOrModal(file, previewDataUrl, caption, isPdf){
- if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
-  try{ await navigator.share({files:[file], title:caption}); return; }catch(e){ if(e && e.name==='AbortError')return; }
- }
  openMediaShareModal(file, previewDataUrl, caption, isPdf);
 }
 
@@ -5592,7 +5977,7 @@ function buildOtFormPdfCanvas(){
  return c;
 }
 async function buildExactOtFormCanvas(){
- populatePrintableOtForm();
+ if (typeof otFormEditedInModal === 'undefined' || !otFormEditedInModal) populatePrintableOtForm();
  try{
   await Promise.all([400,700,800].map(w=>document.fonts.load(w+' 12px "Noto Sans Devanagari"')).concat([document.fonts.load('700 12px Inter')]));
   await document.fonts.ready;
@@ -5677,35 +6062,46 @@ async function buildExactOtFormCanvas(){
  cell(cx0[8],T0,cw[8],H1+H2); fitCenter(['ज्यादा घंटे काम का कारण / विशेष कथन','Reasons/Remarks for working','extra hours'],cx0[8],T0,cw[8],H1+H2,10.5,true);
  y=T0+H1+H2;
  const wrapText=(text,maxW,px,w)=>{
-  const words=String(text||'').split(/\s+/).filter(Boolean);
-  if(!words.length) return [];
-  const lines=[]; let cur='';
-  for(const word of words){
-   const cand=cur?(cur+' '+word):word;
-   if(tw(cand,px,w)<=maxW){ cur=cand; }
-   else {
-    if(cur){ lines.push(cur); cur=''; }
-    if(tw(word,px,w)<=maxW){ cur=word; }
+  const rawLines=String(text||'').split(/\r?\n/);
+  const lines=[];
+  for(const rawLine of rawLines){
+   const words=rawLine.split(/[ \t]+/).filter(Boolean);
+   if(!words.length) continue;
+   let cur='';
+   for(const word of words){
+    const cand=cur?(cur+' '+word):word;
+    if(tw(cand,px,w)<=maxW){ cur=cand; }
     else {
-     let part='';
-     for(const ch of word){
-      if(tw(part+ch,px,w)<=maxW) part+=ch;
-      else { if(part) lines.push(part); part=ch; }
+     if(cur){ lines.push(cur); cur=''; }
+     if(tw(word,px,w)<=maxW){ cur=word; }
+     else {
+      let part='';
+      for(const ch of word){
+       if(tw(part+ch,px,w)<=maxW) part+=ch;
+       else { if(part) lines.push(part); part=ch; }
+      }
+      cur=part;
      }
-     cur=part;
     }
    }
+   if(cur) lines.push(cur);
   }
-  if(cur) lines.push(cur);
   return lines;
+ };
+ const getCellText=(td)=>{
+  if(!td) return '';
+  const cl=td.cloneNode(true);
+  cl.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+  cl.querySelectorAll('div,p,li').forEach(el=>{ if(el.previousSibling) el.before('\n'); });
+  return (cl.textContent||'').replace(/\r\n?/g,'\n').replace(/\n{2,}/g,'\n').trim();
  };
  const trs=[...document.querySelectorAll('#v-table-body tr')];
  const rowCount=Math.max(14,trs.length);
  const baseRH=rowCount>16?20:(rowCount>14?21.5:RH);
  const parsedRows=[];
  for(let r=0;r<rowCount;r++){
-  const tds=trs[r]?[...trs[r].children].map(t=>t.textContent.trim()):[];
-  const rem=tds[8]||'';
+  const tds=trs[r]?[...trs[r].children].map(t=>getCellText(t)):[];
+  const rem=(tds[8]||'').replace(/[ \t]+(?=\d+[.)]\s)/g,'\n');
   let rf=9.5, rLines=[];
   if(rem){
    rLines=wrapText(rem,cw[8]-8,rf,400);
@@ -5913,7 +6309,8 @@ function shareCalendarJpg(){
   if(e){
    ctx.fillStyle=e.color||'#4f46e5'; ctx.fillRect(x+12,y+ch-52,cw-24,36);
    ctx.fillStyle='#ffffff'; ctx.font='bold 20px sans-serif'; ctx.fillText(e.code||'Duty', x+22, y+ch-27);
-   if(e.extraMinutes>0){ctx.fillStyle='#e11d48';ctx.font='bold 18px sans-serif';ctx.fillText('+'+(e.extraMinutes/60).toFixed(1)+'h',x+cw-62,y+36);}
+   const dispOtMins=getCalendarDisplayOtMinutes(iso,e);
+   if(dispOtMins>0){ctx.fillStyle='#e11d48';ctx.font='bold 18px sans-serif';ctx.fillText('+'+(+(dispOtMins/60).toFixed(1))+'h',x+cw-62,y+36);}
   }
  }
  const ly=sy+24+6*ch+25;
@@ -6424,7 +6821,7 @@ function shareLeaveBalanceJpg(asPdf){
  if(asPdf){
   const pdf=canvasToPdfBlob(c);
   const file=new File([pdf],'Railway_Leave_Balance.pdf',{type:'application/pdf'});
-  shareFileOrModal(file,'Railway Leave Balance & History (PDF)');
+  shareFileOrModal(file, c.toDataURL('image/jpeg',0.88), 'Railway Leave Balance & History (PDF)', true);
   return;
  }
  shareCanvasJpg(c,'Railway_Leave_Balance.jpg','Railway Leave Balance & History');
@@ -6982,5 +7379,1252 @@ Neeche diye gaye buttons par tap karein ya apna sawal Hindi/Hinglish me likhein/
   </div>
 </div>
 
+
+<!-- ==================== TA CALENDAR DATE PICKER MODAL ==================== -->
+<div id="ta-cal-modal" class="hidden fixed inset-0 z-[195] bg-slate-950/60 p-3 flex items-center justify-center no-print" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+    <div class="px-4 py-3 bg-indigo-950 text-white flex items-center justify-between">
+      <button type="button" onclick="shiftTaCalMonth(-1)" class="w-8 h-8 rounded-lg bg-white/15 font-bold">‹</button>
+      <h3 id="ta-cal-title" class="font-extrabold text-sm">Month Year</h3>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="shiftTaCalMonth(1)" class="w-8 h-8 rounded-lg bg-white/15 font-bold">›</button>
+        <button type="button" onclick="$('ta-cal-modal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-white/15 font-bold">✕</button>
+      </div>
+    </div>
+    <div class="p-3">
+      <div class="grid grid-cols-7 text-center text-[10px] font-extrabold text-slate-400 mb-1.5">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div id="ta-cal-grid" class="grid grid-cols-7 gap-1"></div>
+      <p class="text-[11px] text-slate-500 mt-2.5 text-center">Kisi bhi date par tap karein — aapki shift/duty ke sath date select ho jayegi.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TA STATION PICKER MODAL (100km Nearby + Search) ==================== -->
+<div id="ta-station-modal" class="hidden fixed inset-0 z-[196] bg-slate-950/60 p-3 flex items-center justify-center no-print" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="bg-white rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="px-4 py-3 bg-indigo-950 text-white flex items-center justify-between shrink-0">
+      <h3 id="ta-stn-modal-title" class="font-extrabold text-sm">Select Railway Station</h3>
+      <button type="button" onclick="$('ta-station-modal').classList.add('hidden')" class="w-8 h-8 rounded-lg bg-white/15 font-bold">✕</button>
+    </div>
+    <div class="p-3 border-b border-slate-100 space-y-2 shrink-0">
+      <input type="text" id="ta-stn-search" oninput="renderTaStationList()" placeholder="Search station name or code (e.g. Kalyan, Dadar, Pune)..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold" />
+      <div class="flex gap-1.5">
+        <input type="text" id="ta-stn-manual" placeholder="Ya manual station naam likhein..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold" />
+        <button type="button" onclick="applyManualTaStation()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Use</button>
+      </div>
+    </div>
+    <div id="ta-stn-list" class="p-3 overflow-y-auto space-y-1.5 flex-1"></div>
+  </div>
+</div>
+
+<!-- ==================== TA JOURNAL 2-PAGE PRINT PREVIEW MODAL ==================== -->
+<div id="ta-print-modal" class="hidden fixed inset-0 z-[200] bg-slate-900/80 overflow-y-auto p-2 sm:p-5">
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-300">
+    <div class="bg-indigo-950 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 no-print">
+      <div>
+        <h3 class="font-extrabold text-sm sm:text-base"><i class="fa-solid fa-file-pdf text-emerald-400 mr-1.5"></i>Travelling Allowance Journal (GA 31 SRC/G 1677)</h3>
+        <p class="text-[11px] text-indigo-200">2-Page A4 Bilingual Format (Aadhaar Top-Right + Pay Level &amp; Bill Unit)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="printTaForm()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i> Print / Save PDF
+        </button>
+        <button type="button" onclick="shareTaPdf()" class="px-3.5 py-2 rounded-xl bg-green-500 hover:bg-green-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+          <i class="fa-brands fa-whatsapp"></i> Share PDF
+        </button>
+        <button type="button" onclick="$('ta-print-modal').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold">Close</button>
+      </div>
+    </div>
+    <div class="p-3 sm:p-5 bg-slate-100 overflow-x-auto">
+      <div id="printable-ta-area" class="bg-white text-black mx-auto shadow-sm border border-slate-300 p-4 sm:p-6" style="max-width:210mm; font-family:'Noto Sans Devanagari','Inter',sans-serif; font-size:10.5px; line-height:1.35;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RSC_STATIONS = [
+  // Mumbai Suburban (CR Main, Harbour, Trans-Harbour, WR)
+  { c:'CSMT', n:'Chhatrapati Shivaji Maharaj Terminus', lat:18.9398, lon:72.8355, reg:'mum_cr' },
+  { c:'BY', n:'Byculla', lat:18.9756, lon:72.8328, reg:'mum_cr' },
+  { c:'DR', n:'Dadar', lat:19.0178, lon:72.8432, reg:'mum_cr' },
+  { c:'CLA', n:'Kurla', lat:19.0658, lon:72.8794, reg:'mum_cr' },
+  { c:'LTT', n:'Lokmanya Tilak Terminus', lat:19.0699, lon:72.8913, reg:'mum_cr' },
+  { c:'GC', n:'Ghatkopar', lat:19.0867, lon:72.9082, reg:'mum_cr' },
+  { c:'TNA', n:'Thane', lat:19.1860, lon:72.9758, reg:'mum_cr' },
+  { c:'DI', n:'Dombivli', lat:19.2183, lon:73.0867, reg:'mum_cr' },
+  { c:'KYN', n:'Kalyan Jn', lat:19.2351, lon:73.1306, reg:'mum_cr' },
+  { c:'ABH', n:'Ambernath', lat:19.2089, lon:73.1846, reg:'mum_cr' },
+  { c:'BUD', n:'Badlapur', lat:19.1668, lon:73.2358, reg:'mum_cr' },
+  { c:'KJT', n:'Karjat', lat:18.9102, lon:73.3204, reg:'mum_cr' },
+  { c:'KSRA', n:'Kasara', lat:19.6486, lon:73.4730, reg:'mum_cr' },
+  { c:'IGP', n:'Igatpuri', lat:19.6967, lon:73.5625, reg:'mum_cr' },
+  { c:'VSH', n:'Vashi', lat:19.0633, lon:72.9990, reg:'mum_hr' },
+  { c:'NEU', n:'Nerul', lat:19.0338, lon:73.0180, reg:'mum_hr' },
+  { c:'BEPR', n:'Belapur CBD', lat:19.0190, lon:73.0394, reg:'mum_hr' },
+  { c:'PNVL', n:'Panvel', lat:18.9894, lon:73.1200, reg:'mum_hr' },
+  { c:'ROHA', n:'Roha', lat:18.4368, lon:73.1188, reg:'mum_hr' },
+  { c:'CCG', n:'Churchgate', lat:18.9352, lon:72.8273, reg:'mum_wr' },
+  { c:'BCT', n:'Mumbai Central (MMCT)', lat:18.9696, lon:72.8193, reg:'mum_wr' },
+  { c:'BDTS', n:'Bandra Terminus', lat:19.0620, lon:72.8407, reg:'mum_wr' },
+  { c:'ADH', n:'Andheri', lat:19.1197, lon:72.8464, reg:'mum_wr' },
+  { c:'BVI', n:'Borivali', lat:19.2291, lon:72.8573, reg:'mum_wr' },
+  { c:'BSR', n:'Vasai Road', lat:19.3818, lon:72.8322, reg:'mum_wr' },
+  { c:'VR', n:'Virar', lat:19.4559, lon:72.8114, reg:'mum_wr' },
+  { c:'PLG', n:'Palghar', lat:19.6967, lon:72.7654, reg:'mum_wr' },
+  { c:'DRD', n:'Dahanu Road', lat:19.9906, lon:72.7443, reg:'mum_wr' },
+  // Pune Suburban & Nearby
+  { c:'LNL', n:'Lonavala', lat:18.7481, lon:73.4072, reg:'pune' },
+  { c:'TGN', n:'Talegaon', lat:18.7376, lon:73.6756, reg:'pune' },
+  { c:'CCH', n:'Chinchwad', lat:18.6416, lon:73.7975, reg:'pune' },
+  { c:'SVJR', n:'Shivajinagar', lat:18.5320, lon:73.8450, reg:'pune' },
+  { c:'PUNE', n:'Pune Jn', lat:18.5289, lon:73.8744, reg:'pune' },
+  { c:'URI', n:'Uruli', lat:18.4910, lon:74.1290, reg:'pune' },
+  { c:'DD', n:'Daund Jn', lat:18.4648, lon:74.5789, reg:'pune' },
+  { c:'BMT', n:'Baramati', lat:18.1510, lon:74.5772, reg:'pune' },
+  { c:'STR', n:'Satara', lat:17.6805, lon:74.0183, reg:'cr' },
+  { c:'MRJ', n:'Miraj Jn', lat:16.8225, lon:74.6500, reg:'cr' },
+  { c:'KOP', n:'Kolhapur SCSMT', lat:16.7050, lon:74.2433, reg:'cr' },
+  // All India Major Junctions
+  { c:'NK', n:'Nashik Road', lat:19.9482, lon:73.8421, reg:'cr' },
+  { c:'MMR', n:'Manmad Jn', lat:20.2546, lon:74.4384, reg:'cr' },
+  { c:'CSN', n:'Chalisgaon Jn', lat:20.4618, lon:74.9964, reg:'cr' },
+  { c:'JL', n:'Jalgaon Jn', lat:21.0110, lon:75.5626, reg:'cr' },
+  { c:'BSL', n:'Bhusaval Jn', lat:21.0445, lon:75.7849, reg:'cr' },
+  { c:'AK', n:'Akola Jn', lat:20.7002, lon:77.0082, reg:'cr' },
+  { c:'BD', n:'Badnera Jn', lat:20.8617, lon:77.7276, reg:'cr' },
+  { c:'WR', n:'Wardha Jn', lat:20.7453, lon:78.6022, reg:'cr' },
+  { c:'NGP', n:'Nagpur Jn', lat:21.1501, lon:79.0882, reg:'cr' },
+  { c:'BPQ', n:'Balharshah', lat:19.8458, lon:79.3547, reg:'cr' },
+  { c:'SUR', n:'Solapur', lat:17.6599, lon:75.9064, reg:'cr' },
+  { c:'KLBG', n:'Kalaburagi', lat:17.3297, lon:76.8343, reg:'cr' },
+  { c:'WADI', n:'Wadi Jn', lat:17.0531, lon:76.9922, reg:'cr' },
+  { c:'AWB', n:'Chhatrapati Sambhajinagar', lat:19.8601, lon:75.3119, reg:'scr' },
+  { c:'NED', n:'Hazur Sahib Nanded', lat:19.1604, lon:77.3119, reg:'scr' },
+  { c:'ST', n:'Surat', lat:21.2049, lon:72.8409, reg:'wr' },
+  { c:'BRC', n:'Vadodara Jn', lat:22.3107, lon:73.1807, reg:'wr' },
+  { c:'ADI', n:'Ahmedabad Jn', lat:23.0266, lon:72.6009, reg:'wr' },
+  { c:'RTM', n:'Ratlam Jn', lat:23.3315, lon:75.0367, reg:'wr' },
+  { c:'KOTA', n:'Kota Jn', lat:25.2233, lon:75.8806, reg:'wcr' },
+  { c:'JP', n:'Jaipur Jn', lat:26.9196, lon:75.7878, reg:'nwr' },
+  { c:'BPL', n:'Bhopal Jn', lat:23.2683, lon:77.4126, reg:'wcr' },
+  { c:'ET', n:'Itarsi Jn', lat:22.6114, lon:77.7676, reg:'wcr' },
+  { c:'JBP', n:'Jabalpur', lat:23.1656, lon:79.9499, reg:'wcr' },
+  { c:'VGLJ', n:'Virangana Lakshmibai Jhansi', lat:25.4484, lon:78.5685, reg:'ncr' },
+  { c:'AGC', n:'Agra Cantt', lat:27.1578, lon:77.9899, reg:'ncr' },
+  { c:'NDLS', n:'New Delhi', lat:28.6428, lon:77.2191, reg:'nr' },
+  { c:'UMB', n:'Ambala Cantt', lat:30.3370, lon:76.8270, reg:'nr' },
+  { c:'ASR', n:'Amritsar Jn', lat:31.6331, lon:74.8673, reg:'nr' },
+  { c:'JAT', n:'Jammu Tawi', lat:32.7061, lon:74.8809, reg:'nr' },
+  { c:'LKO', n:'Lucknow Charbagh', lat:26.8317, lon:80.9225, reg:'nr' },
+  { c:'CNB', n:'Kanpur Central', lat:26.4539, lon:80.3512, reg:'ncr' },
+  { c:'PRYJ', n:'Prayagraj Jn', lat:25.4454, lon:81.8299, reg:'ncr' },
+  { c:'BSB', n:'Varanasi Jn', lat:25.3270, lon:82.9866, reg:'nr' },
+  { c:'GKP', n:'Gorakhpur Jn', lat:26.7590, lon:83.3812, reg:'ner' },
+  { c:'PNBE', n:'Patna Jn', lat:25.6030, lon:85.1375, reg:'ecr' },
+  { c:'DHN', n:'Dhanbad Jn', lat:23.7924, lon:86.4283, reg:'ecr' },
+  { c:'HWH', n:'Howrah Jn', lat:22.5839, lon:88.3426, reg:'er' },
+  { c:'SDAH', n:'Sealdah', lat:22.5673, lon:88.3709, reg:'er' },
+  { c:'KGP', n:'Kharagpur Jn', lat:22.3396, lon:87.3250, reg:'ser' },
+  { c:'TATA', n:'Tatanagar Jn', lat:22.7691, lon:86.1971, reg:'ser' },
+  { c:'BSP', n:'Bilaspur Jn', lat:22.0630, lon:82.1642, reg:'secr' },
+  { c:'R', n:'Raipur Jn', lat:21.2568, lon:81.6296, reg:'secr' },
+  { c:'BBS', n:'Bhubaneswar', lat:20.2669, lon:85.8436, reg:'ecor' },
+  { c:'VSKP', n:'Visakhapatnam', lat:17.7219, lon:83.2896, reg:'ecor' },
+  { c:'BZA', n:'Vijayawada Jn', lat:16.5186, lon:80.6199, reg:'scr' },
+  { c:'SC', n:'Secunderabad Jn', lat:17.4344, lon:78.5013, reg:'scr' },
+  { c:'MAS', n:'MGR Chennai Central', lat:13.0827, lon:80.2750, reg:'sr' },
+  { c:'SBC', n:'KSR Bengaluru', lat:12.9781, lon:77.5697, reg:'swr' },
+  { c:'ERS', n:'Ernakulam Jn', lat:9.9693, lon:76.2907, reg:'sr' },
+  { c:'GHY', n:'Guwahati', lat:26.1818, lon:91.7503, reg:'nfr' }
+];
+
+
+const TA_PAY_LEVEL_RATES = {1:625,2:625,3:625,4:625,5:625,6:1000,7:1000,8:1000,9:1125,10:1125,11:1125,12:1250,13:1250,14:1500};
+const TA_AADHAAR_LOCAL_KEY = 'rsc_ta_aadhaar_local_v1';
+let taActiveMode = 'ot';
+let taSelectedPct = 100;
+let taEditingId = null;
+let taCalYear = new Date().getFullYear();
+let taCalMonth = new Date().getMonth();
+let taStnPickerTarget = 'from';
+let taTrainPickerTarget = 'out';
+
+function fmtINR(num) {
+  const n = Number(num) || 0;
+  return Number.isInteger(n) ? n.toLocaleString('en-IN') : n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function saveTaAadhaarLocal() {
+  try { localStorage.removeItem(TA_AADHAAR_LOCAL_KEY); } catch (e) {}
+}
+
+function ensureTaState() {
+  if (!appState.taSettings) appState.taSettings = {};
+  if (!appState.taEntries) appState.taEntries = [];
+  const emp = appState.empDetails || {};
+  const prof = appState.profile || {};
+  const ts = appState.taSettings;
+  if (!ts.hqStation || (ts.hqStation === 'KYN' && prof.station && !ts._hqManual)) ts.hqStation = prof.station || emp.station || 'KYN';
+  if (!ts.payLevel) ts.payLevel = emp.level ? String(emp.level).replace(/\D/g, '') || '5' : '5';
+  const expectedRate = TA_PAY_LEVEL_RATES[Number(ts.payLevel)] || 625;
+  if (!ts.dailyRate || [500,800,1000,1200,1600].includes(Number(ts.dailyRate))) {
+    ts.dailyRate = expectedRate;
+  }
+  if (!ts.zone || (ts.zone === 'CENTRAL RAILWAY' && prof.zone && !ts._zoneManual)) ts.zone = prof.zone || 'CENTRAL RAILWAY';
+  if (!ts.rules) ts.rules = 'Railway TA Rules';
+  if (!ts.branch) ts.branch = prof.dept || emp.dept || '';
+  if (!ts.division) ts.division = prof.division || prof.station || emp.station || '';
+  if (!ts.empName) ts.empName = prof.name || emp.name || '';
+  if (!ts.desig) ts.desig = prof.desig || emp.desig || '';
+  if (!ts.pay) ts.pay = prof.basicPay || emp.rop || (appState.calcSettings && appState.calcSettings.basic) || '';
+  if (!ts.billUnit) ts.billUnit = emp.billUnit || '';
+}
+
+function switchOtTaMode(mode) {
+  taActiveMode = mode === 'ta' ? 'ta' : 'ot';
+  const isTa = taActiveMode === 'ta';
+  $('ot-section-wrap')?.classList.toggle('hidden', isTa);
+  $('ot-subtabs-wrap')?.classList.toggle('hidden', isTa);
+  $('ta-main')?.classList.toggle('hidden', !isTa);
+  const bOt = $('mode-btn-ot'), bTa = $('mode-btn-ta');
+  if (bOt) bOt.className = 'min-w-[145px] sm:min-w-[180px] px-5 py-2.5 rounded-xl text-sm sm:text-base font-extrabold transition text-center ' + (!isTa ? 'bg-white text-indigo-950 shadow-xs' : 'text-indigo-200 hover:text-white');
+  if (bTa) bTa.className = 'min-w-[145px] sm:min-w-[180px] px-5 py-2.5 rounded-xl text-sm sm:text-base font-extrabold transition text-center ' + (isTa ? 'bg-white text-indigo-950 shadow-xs' : 'text-indigo-200 hover:text-white');
+  if (isTa) initTaSection();
+}
+
+function toggleTaAutoReturn(on) {
+  $('ta-ret-panel')?.classList.toggle('hidden', !on);
+  if (on) syncReturnPanelFields();
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+function findStationObj(val) {
+  const v = String(val || '').trim().toUpperCase();
+  if (!v) return null;
+  const codePart = v.split(/\s*-\s*/)[0].trim();
+  return RSC_STATIONS.find(s => s.c === codePart || s.c === v || s.n.toUpperCase() === v) || null;
+}
+
+function initTaSection() {
+  ensureTaState();
+  const ts = appState.taSettings;
+  const mEl = $('ta-month');
+  if (mEl && !mEl.value) {
+    const now = new Date();
+    mEl.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
+  if ($('ta-pay-level')) $('ta-pay-level').value = String(ts.payLevel || '5');
+  if ($('ta-daily-rate')) $('ta-daily-rate').value = ts.dailyRate || 625;
+  if ($('ta-zone')) $('ta-zone').value = ts.zone || 'CENTRAL RAILWAY';
+  if ($('ta-branch')) $('ta-branch').value = ts.branch || '';
+  if ($('ta-division')) $('ta-division').value = ts.division || '';
+  if ($('ta-rules')) $('ta-rules').value = ts.rules || 'Railway TA Rules';
+  if ($('ta-emp-name')) $('ta-emp-name').value = ts.empName || '';
+  if ($('ta-desig')) $('ta-desig').value = ts.desig || '';
+  if ($('ta-pay')) $('ta-pay').value = ts.pay || '';
+  if ($('ta-bill-unit')) $('ta-bill-unit').value = ts.billUnit || '';
+  try { localStorage.removeItem(TA_AADHAAR_LOCAL_KEY); } catch (e) {}
+  const hqObj = findStationObj(ts.hqStation);
+  const hqLabel = hqObj ? `${hqObj.c} - ${hqObj.n}` : (ts.hqStation || 'KYN - Kalyan Jn');
+  if ($('ta-hq-disp')) $('ta-hq-disp').textContent = hqLabel;
+  if ($('ta-from') && !$('ta-from').value.trim()) $('ta-from').value = hqLabel;
+  if ($('ta-date-iso') && !$('ta-date-iso').value) {
+    setTaSelectedDate(formatDateISO(new Date()));
+  }
+  onTaPctSelect(taSelectedPct || 100);
+  renderTaRecentRoutes();
+  renderTaEntries();
+}
+
+function saveTaHeaderCfg() {
+  ensureTaState();
+  const ts = appState.taSettings;
+  ts.payLevel = $('ta-pay-level')?.value || ts.payLevel;
+  ts.dailyRate = Number($('ta-daily-rate')?.value || ts.dailyRate) || 625;
+  ts.zone = $('ta-zone')?.value.trim() || 'CENTRAL RAILWAY';
+  ts._zoneManual = true;
+  ts.branch = $('ta-branch')?.value.trim() || '';
+  ts.division = $('ta-division')?.value.trim() || '';
+  ts.rules = $('ta-rules')?.value.trim() || 'Railway TA Rules';
+  ts.empName = $('ta-emp-name')?.value.trim() || '';
+  ts.desig = $('ta-desig')?.value.trim() || '';
+  ts.pay = $('ta-pay')?.value.trim() || '';
+  ts.billUnit = $('ta-bill-unit')?.value.trim() || '';
+  saveState();
+}
+
+function onTaPayLevelChange() {
+  const lvl = Number($('ta-pay-level')?.value || 5);
+  const rate = TA_PAY_LEVEL_RATES[lvl] || 625;
+  if ($('ta-daily-rate')) $('ta-daily-rate').value = rate;
+  saveTaHeaderCfg();
+  onTaPctSelect(taSelectedPct || 100);
+}
+
+function populateTaYearSelect(selYear) {
+  const ys = $('ta-year-sel');
+  if (!ys) return;
+  const curY = new Date().getFullYear();
+  const minY = Math.min(curY - 3, Number(selYear) || curY);
+  const maxY = Math.max(curY + 3, Number(selYear) || curY);
+  if (!ys.options.length || !Array.from(ys.options).some(o => o.value === String(selYear))) {
+    let opts = '';
+    for (let y = minY; y <= maxY; y++) opts += `<option value="${y}">${y}</option>`;
+    ys.innerHTML = opts;
+  }
+  if (selYear) ys.value = String(selYear);
+}
+
+function syncTaMonthSelectors(ym) {
+  if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return;
+  const [y, m] = ym.split('-');
+  if ($('ta-month')) $('ta-month').value = ym;
+  if ($('ta-month-sel')) $('ta-month-sel').value = m;
+  populateTaYearSelect(y);
+}
+
+function shiftTaMonth(delta) {
+  const cur = $('ta-month')?.value || formatDateISO(new Date()).slice(0, 7);
+  const [y, m] = cur.split('-').map(Number);
+  const dt = new Date(y, (m - 1) + delta, 1);
+  const nextYm = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+  syncTaMonthSelectors(nextYm);
+  onTaMonthChange();
+}
+
+function onTaMonthDropdownChange() {
+  const m = $('ta-month-sel')?.value || '01';
+  const y = $('ta-year-sel')?.value || String(new Date().getFullYear());
+  if ($('ta-month')) $('ta-month').value = `${y}-${m}`;
+  onTaMonthChange();
+}
+
+function onTaMonthChange() {
+  const v = $('ta-month')?.value;
+  if (v) {
+    syncTaMonthSelectors(v);
+    const [y, m] = v.split('-').map(Number);
+    taCalYear = y; taCalMonth = m - 1;
+    const curIso = $('ta-date-iso')?.value || '';
+    if (!curIso.startsWith(v)) {
+      const todayIso = formatDateISO(new Date());
+      setTaSelectedDate(todayIso.startsWith(v) ? todayIso : (v + '-01'));
+    }
+  }
+  renderTaEntries();
+}
+
+let taReturnDateManual = false;
+
+function inferDutyWindowFromCode(code) {
+  const c = String(code || '').trim().toUpperCase();
+  if (c === 'M' || c.startsWith('MORN')) return { fromTime: '06:00', toTime: '14:30' };
+  if (c === 'E' || c === 'A' || c.startsWith('EVE') || c.startsWith('AFT')) return { fromTime: '14:00', toTime: '22:30' };
+  if (c === 'N' || c.startsWith('NIGHT')) return { fromTime: '22:00', toTime: '06:30' };
+  if (c === 'G' || c.startsWith('GEN')) return { fromTime: '09:00', toTime: '18:00' };
+  return { fromTime: '', toTime: '' };
+}
+
+function getTaCalendarShiftInfo(iso) {
+  const en = (appState.entries || {})[iso];
+  if (en && en.code) {
+    let f = en.type === 'duty' ? (en.actFrom || en.rosFrom || '') : '';
+    let t = en.type === 'duty' ? (en.actTo || en.rosTo || '') : '';
+    if ((!f || !t) && en.type === 'duty') {
+      const inf = inferDutyWindowFromCode(en.code);
+      if (!f) f = inf.fromTime;
+      if (!t) t = inf.toTime;
+    }
+    const tm = f ? (t ? `${f}-${t}` : f) : '';
+    return { code: en.code, color: en.color || '#059669', sub: f || '', fromTime: f, toTime: t, label: tm };
+  }
+  const ros = typeof getRosterForDate === 'function' ? getRosterForDate(iso) : null;
+  if (ros && ros.code) {
+    let f = ros.from || '', t = ros.to || '';
+    if ((!f || !t) && ros.type !== 'rest') {
+      const inf = inferDutyWindowFromCode(ros.code);
+      if (!f) f = inf.fromTime;
+      if (!t) t = inf.toTime;
+    }
+    return { code: ros.code, color: ros.type === 'rest' ? '#d97706' : '#6366f1', sub: f || '', fromTime: f, toTime: t, label: f && t ? `${f}-${t}` : (f || '') };
+  }
+  return null;
+}
+
+function hhmmToMin(s) {
+  const m = String(s || '').match(/^(\d{1,2}):(\d{2})$/);
+  return m ? (Number(m[1]) * 60 + Number(m[2])) : -1;
+}
+
+function isTimeInDutyWindow(hhmm, dutyFrom, dutyTo) {
+  const t = hhmmToMin(hhmm), f = hhmmToMin(dutyFrom), e = hhmmToMin(dutyTo);
+  if (t < 0 || f < 0 || e < 0) return true;
+  if (f <= e) return t >= f && t <= e;
+  return t >= f || t <= e;
+}
+
+function onTaReturnDateChange() {
+  taReturnDateManual = true;
+  autoSuggestTaPct();
+}
+
+function setTaSelectedDate(iso) {
+  if ($('ta-date-iso')) $('ta-date-iso').value = iso;
+  taReturnDateManual = false;
+  if ($('ta-return-date')) $('ta-return-date').value = iso;
+  const info = getTaCalendarShiftInfo(iso);
+  if ($('ta-date-disp')) $('ta-date-disp').textContent = formatDateDDMMYYYY(iso);
+  const sb = $('ta-date-shift-badge');
+  if (sb) {
+    if (info && info.code) {
+      sb.textContent = info.sub ? `${info.code} (${info.sub})` : info.code;
+      sb.style.background = info.color;
+      sb.classList.remove('hidden');
+    } else {
+      sb.classList.add('hidden');
+    }
+  }
+}
+
+function openTaCalendarModal() {
+  const ym = $('ta-month')?.value;
+  const curIso = $('ta-date-iso')?.value;
+  if (ym && /^\d{4}-\d{2}$/.test(ym)) {
+    const [y, m] = ym.split('-').map(Number);
+    taCalYear = y; taCalMonth = m - 1;
+  } else if (curIso && /^\d{4}-\d{2}-\d{2}$/.test(curIso)) {
+    const [y, m] = curIso.split('-').map(Number);
+    taCalYear = y; taCalMonth = m - 1;
+  }
+  renderTaCalModal();
+  $('ta-cal-modal')?.classList.remove('hidden');
+}
+
+function shiftTaCalMonth(delta) {
+  taCalMonth += delta;
+  if (taCalMonth < 0) { taCalMonth = 11; taCalYear--; }
+  if (taCalMonth > 11) { taCalMonth = 0; taCalYear++; }
+  renderTaCalModal();
+}
+
+function renderTaCalModal() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  if ($('ta-cal-title')) $('ta-cal-title').textContent = `${months[taCalMonth]} ${taCalYear}`;
+  const grid = $('ta-cal-grid');
+  if (!grid) return;
+  const firstDay = new Date(taCalYear, taCalMonth, 1).getDay();
+  const daysInMonth = new Date(taCalYear, taCalMonth + 1, 0).getDate();
+  const selIso = $('ta-date-iso')?.value || '';
+  let html = '';
+  for (let i = 0; i < firstDay; i++) html += '<div></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${taCalYear}-${String(taCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const info = getTaCalendarShiftInfo(iso);
+    const isSel = iso === selIso;
+    const badge = info && info.code
+      ? `<span class="mt-0.5 px-1.5 py-0.2 rounded text-[9px] font-extrabold text-white leading-tight" style="background:${info.color}">${esc(info.code)}</span>${info.sub ? `<span class="text-[8px] font-mono text-slate-500 leading-tight mt-0.5">${esc(info.sub)}</span>` : ''}`
+      : `<span class="text-[9px] text-slate-300">-</span>`;
+    html += `<button type="button" onclick="setTaSelectedDate('${iso}');$('ta-cal-modal').classList.add('hidden')" class="p-1 rounded-xl border text-center flex flex-col items-center justify-center transition min-h-[58px] ${isSel ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-500' : 'border-slate-200 hover:bg-slate-50'}"><span class="text-xs font-extrabold text-slate-900">${d}</span>${badge}</button>`;
+  }
+  grid.innerHTML = html;
+}
+
+function getSortedStations(query) {
+  const q = String(query || '').trim().toLowerCase();
+  const hqObj = findStationObj(appState.taSettings?.hqStation || 'KYN') || RSC_STATIONS.find(s => s.c === 'KYN');
+  return RSC_STATIONS.map(s => ({
+    ...s,
+    dist: hqObj ? haversineKm(hqObj.lat, hqObj.lon, s.lat, s.lon) : 9999
+  }))
+    .filter(s => !q || s.c.toLowerCase().includes(q) || s.n.toLowerCase().includes(q))
+    .sort((a, b) => a.dist - b.dist);
+}
+
+function onTaStationType(target) {
+  const inp = $('ta-' + target), dd = $('ta-' + target + '-dd');
+  if (!inp || !dd) return;
+  const val = inp.value.trim();
+  const matches = getSortedStations(val).slice(0, 12);
+  if (!matches.length || (val.includes(' - ') && findStationObj(val))) {
+    dd.classList.add('hidden');
+  } else {
+    dd.innerHTML = matches.map(s => `<button type="button" onclick="pickInlineTaStation('${target}','${esc(s.c)} - ${esc(s.n)}')" class="w-full text-left px-3 py-2 hover:bg-indigo-50 flex items-center justify-between gap-2 text-xs"><span class="truncate"><b class="text-indigo-800">${esc(s.c)}</b> - ${esc(s.n)}</span><span class="text-[10px] text-slate-400 shrink-0">${s.dist} km</span></button>`).join('');
+    dd.classList.remove('hidden');
+  }
+  onTaStationInput();
+}
+
+function pickInlineTaStation(target, label) {
+  const inp = $('ta-' + target), dd = $('ta-' + target + '-dd');
+  if (inp) inp.value = label;
+  if (dd) dd.classList.add('hidden');
+  onTaStationInput();
+}
+
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('#ta-from') && !ev.target.closest('#ta-from-dd')) $('ta-from-dd')?.classList.add('hidden');
+  if (!ev.target.closest('#ta-to') && !ev.target.closest('#ta-to-dd')) $('ta-to-dd')?.classList.add('hidden');
+});
+
+function openTaStationPicker(target) {
+  taStnPickerTarget = target;
+  const titles = { hq: 'Select HQ / Working Station', from: 'Select From Station', to: 'Select To Station' };
+  if ($('ta-stn-modal-title')) $('ta-stn-modal-title').textContent = titles[target] || 'Select Station';
+  if ($('ta-stn-search')) $('ta-stn-search').value = '';
+  if ($('ta-stn-manual')) $('ta-stn-manual').value = '';
+  renderTaStationList();
+  $('ta-station-modal')?.classList.remove('hidden');
+}
+
+function renderTaStationList() {
+  const list = $('ta-stn-list');
+  if (!list) return;
+  const sorted = getSortedStations($('ta-stn-search')?.value || '');
+  list.innerHTML = sorted.length
+    ? sorted.map(s => `<button type="button" onclick="selectTaStation('${esc(s.c)} - ${esc(s.n)}','${esc(s.c)}')" class="w-full text-left px-3 py-2 rounded-xl border border-slate-200 hover:bg-indigo-50 flex items-center justify-between gap-2"><div class="min-w-0"><span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900 text-[11px] font-extrabold mr-1.5">${esc(s.c)}</span><span class="text-xs font-bold text-slate-800">${esc(s.n)}</span></div><span class="text-[11px] font-bold text-slate-500 shrink-0">${s.dist} km</span></button>`).join('')
+    : '<p class="text-xs text-slate-400 text-center py-4">Station nahi mila — upar Manual box me likhkar Use dabayein.</p>';
+}
+
+function selectTaStation(label, code) {
+  if (taStnPickerTarget === 'hq') {
+    ensureTaState();
+    appState.taSettings.hqStation = code || label;
+    appState.taSettings._hqManual = true;
+    if ($('ta-hq-disp')) $('ta-hq-disp').textContent = label;
+    if ($('ta-from') && !$('ta-from').value.trim()) $('ta-from').value = label;
+    saveState();
+  } else if (taStnPickerTarget === 'from') {
+    if ($('ta-from')) $('ta-from').value = label;
+  } else {
+    if ($('ta-to')) $('ta-to').value = label;
+  }
+  onTaStationInput();
+  $('ta-station-modal')?.classList.add('hidden');
+}
+
+function applyManualTaStation() {
+  const v = ($('ta-stn-manual')?.value || '').trim();
+  if (!v) return;
+  selectTaStation(v, v);
+}
+
+function onTaStationInput() {
+  const f = findStationObj($('ta-from')?.value);
+  const t = findStationObj($('ta-to')?.value);
+  if (f && t) {
+    const approxRailKm = Math.max(1, Math.round(haversineKm(f.lat, f.lon, t.lat, t.lon) * 1.18));
+    if ($('ta-kms')) $('ta-kms').value = approxRailKm;
+    onTaKmsInput();
+  }
+  syncReturnPanelFields();
+}
+
+function onTaKmsInput() {
+  const k = Number($('ta-kms')?.value || 0);
+  if ($('ta-gt8km')) $('ta-gt8km').checked = k > 8;
+}
+
+function onTaPctSelect(pct) {
+  taSelectedPct = Number(pct) || 100;
+  [30, 70, 100].forEach(p => {
+    const b = $('ta-pct-' + p);
+    if (!b) return;
+    const on = p === taSelectedPct;
+    b.className = 'py-2 rounded-xl border text-xs font-extrabold transition ' + (on ? 'border-indigo-600 bg-indigo-600 text-white shadow-xs' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50');
+  });
+  const base = Number($('ta-daily-rate')?.value || appState.taSettings?.dailyRate || 625);
+  const exactAmt = +((base * taSelectedPct) / 100).toFixed(2);
+  if ($('ta-rate')) $('ta-rate').value = exactAmt;
+}
+
+function autoSuggestTaPct() {
+  const d1 = $('ta-date-iso')?.value, d2 = $('ta-return-date')?.value;
+  if ($('ta-auto-return')?.checked && d1 && d2 && d2 > d1) {
+    onTaPctSelect(100);
+    return;
+  }
+  const l = $('ta-left')?.value, a = $('ta-arrived')?.value;
+  if (!l || !a) return;
+  const mins = calcDurationMinutes(l, a);
+  if (mins <= 0) return;
+  if (mins < 360) onTaPctSelect(30);
+  else if (mins <= 720) onTaPctSelect(70);
+  else onTaPctSelect(100);
+}
+
+function syncReturnPanelFields() {
+  if (!$('ta-auto-return')?.checked) return;
+  const from = ($('ta-from')?.value || '').trim();
+  const to = ($('ta-to')?.value || '').trim();
+  if ($('ta-ret-from')) $('ta-ret-from').value = to;
+  if ($('ta-ret-to')) $('ta-ret-to').value = from;
+}
+
+function openTaFromDrawer() {
+  const d = selectedDateStr || formatDateISO(new Date());
+  if (typeof closeDateDrawer === 'function') closeDateDrawer();
+  switchTab('ot');
+  switchOtTaMode('ta');
+  setTaSelectedDate(d);
+}
+
+function renderTaRecentRoutes() {
+  const wrap = $('ta-recent-wrap'), box = $('ta-recent-routes');
+  if (!wrap || !box) return;
+  const list = Array.isArray(appState.taRecentRoutes) ? appState.taRecentRoutes : [];
+  if (!list.length) { wrap.classList.add('hidden'); return; }
+  wrap.classList.remove('hidden');
+  box.innerHTML = list.map((r, i) => `<button type="button" onclick="applyTaRecentRoute(${i})" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-extrabold text-indigo-900 flex items-center gap-1"><span>${esc((r.from||'').split(' - ')[0])} → ${esc((r.to||'').split(' - ')[0])}</span>${r.train ? `<span class="text-indigo-600">(${esc(r.train)})</span>` : ''}</button>`).join('');
+}
+
+function applyTaRecentRoute(idx) {
+  const r = (appState.taRecentRoutes || [])[idx];
+  if (!r) return;
+  if ($('ta-from')) $('ta-from').value = r.from || '';
+  if ($('ta-to')) $('ta-to').value = r.to || '';
+  if ($('ta-train')) $('ta-train').value = r.train || '';
+  if ($('ta-left')) $('ta-left').value = r.left || '';
+  if ($('ta-arrived')) $('ta-arrived').value = r.arrived || '';
+  if ($('ta-kms')) $('ta-kms').value = r.kms || '';
+  if ($('ta-object') && r.object) $('ta-object').value = r.object;
+  onTaKmsInput();
+  autoSuggestTaPct();
+  syncReturnPanelFields();
+}
+
+function resetTaForm() {
+  taEditingId = null;
+  if ($('ta-form-title')) $('ta-form-title').innerHTML = '<i class="fa-solid fa-plus-circle text-indigo-600"></i> Add TA Journey Entry';
+  if ($('ta-save-btn-txt')) $('ta-save-btn-txt').textContent = 'Save TA Entry';
+  $('ta-cancel-edit-btn')?.classList.add('hidden');
+  const hqObj = findStationObj(appState.taSettings?.hqStation || 'KYN');
+  if ($('ta-from')) $('ta-from').value = hqObj ? `${hqObj.c} - ${hqObj.n}` : (appState.taSettings?.hqStation || '');
+  if ($('ta-to')) $('ta-to').value = '';
+  if ($('ta-train')) $('ta-train').value = '';
+  if ($('ta-left')) $('ta-left').value = '';
+  if ($('ta-arrived')) $('ta-arrived').value = '';
+  if ($('ta-kms')) $('ta-kms').value = '';
+  if ($('ta-object')) $('ta-object').value = '';
+  if ($('ta-conv')) $('ta-conv').value = '';
+  if ($('ta-ref20')) $('ta-ref20').value = '';
+  if ($('ta-ret-from')) $('ta-ret-from').value = '';
+  if ($('ta-ret-to')) $('ta-ret-to').value = '';
+  if ($('ta-ret-train')) $('ta-ret-train').value = '';
+  if ($('ta-ret-left')) $('ta-ret-left').value = '';
+  if ($('ta-ret-arrived')) $('ta-ret-arrived').value = '';
+  if ($('ta-gt8km')) $('ta-gt8km').checked = true;
+  if ($('ta-is-halt')) $('ta-is-halt').checked = false;
+  taReturnDateManual = false;
+  if ($('ta-return-date') && $('ta-date-iso')?.value) $('ta-return-date').value = $('ta-date-iso').value;
+  onTaPctSelect(100);
+}
+
+function saveTaEntry() {
+  ensureTaState();
+  const date = $('ta-date-iso')?.value;
+  if (!date) return showToast('Pehle Date select karein');
+  const isHalt = Boolean($('ta-is-halt')?.checked);
+  const from = ($('ta-from')?.value || '').trim();
+  const to = ($('ta-to')?.value || '').trim();
+  if (!from && !to && !isHalt) return showToast('From aur To station bharein');
+  const rateVal = Number($('ta-rate')?.value || 0) || 0;
+  const item = {
+    id: taEditingId || ('ta_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+    date,
+    train: isHalt ? ($('ta-train')?.value.trim() || 'HALT') : ($('ta-train')?.value.trim() || ''),
+    left: isHalt ? '' : ($('ta-left')?.value || ''),
+    arrived: isHalt ? '' : ($('ta-arrived')?.value || ''),
+    from: isHalt ? (to || from) : from,
+    to: isHalt ? 'HALT' : to,
+    kms: isHalt ? 0 : (Number($('ta-kms')?.value || 0) || 0),
+    gt8km: isHalt ? false : Boolean($('ta-gt8km')?.checked),
+    pct: taSelectedPct,
+    object: ($('ta-object')?.value || '').trim() || (isHalt ? 'Halt / Night Stay' : 'On Duty'),
+    rate: +rateVal.toFixed(2),
+    conv: ($('ta-conv')?.value || '').trim(),
+    ref20: ($('ta-ref20')?.value || '').trim(),
+    isHalt
+  };
+
+  if (taEditingId) {
+    const idx = appState.taEntries.findIndex(x => x.id === taEditingId);
+    if (idx >= 0) appState.taEntries[idx] = item;
+    else appState.taEntries.push(item);
+    showToast('TA Entry updated');
+  } else {
+    appState.taEntries.push(item);
+    if (!isHalt && from && to) {
+      if (!Array.isArray(appState.taRecentRoutes)) appState.taRecentRoutes = [];
+      const key = `${from}|${to}|${item.train}`;
+      appState.taRecentRoutes = [{ from, to, train: item.train, left: item.left, arrived: item.arrived, kms: item.kms, object: item.object },
+        ...appState.taRecentRoutes.filter(r => `${r.from}|${r.to}|${r.train}` !== key)].slice(0, 4);
+    }
+    if (!isHalt && $('ta-auto-return')?.checked && from && to) {
+      const retDate = ($('ta-return-date')?.value && $('ta-return-date').value >= date) ? $('ta-return-date').value : date;
+      const fullRate = Number($('ta-daily-rate')?.value || appState.taSettings?.dailyRate || 625);
+      const grpId = retDate > date ? ('grp_' + Date.now()) : '';
+      if (grpId) item.tripGroupId = grpId;
+      let addedHalts = 0;
+      if (retDate > date) {
+        const curDt = new Date(date + 'T00:00:00');
+        const endDt = new Date(retDate + 'T00:00:00');
+        curDt.setDate(curDt.getDate() + 1);
+        while (curDt < endDt && addedHalts < 31) {
+          addedHalts++;
+          appState.taEntries.push({
+            id: 'ta_' + (Date.now() + addedHalts) + '_h',
+            date: formatDateISO(curDt),
+            train: 'HALT',
+            left: '',
+            arrived: '',
+            from: to,
+            to: 'HALT',
+            kms: 0,
+            gt8km: false,
+            pct: 100,
+            object: item.object,
+            tripGroupId: grpId,
+            rate: +fullRate.toFixed(2),
+            conv: '',
+            ref20: '',
+            isHalt: true
+          });
+          curDt.setDate(curDt.getDate() + 1);
+        }
+      }
+      const rFrom = ($('ta-ret-from')?.value || '').trim() || to;
+      const rTo = ($('ta-ret-to')?.value || '').trim() || from;
+      const rTrain = ($('ta-ret-train')?.value || '').trim();
+      const rLeft = $('ta-ret-left')?.value || '';
+      const rArr = $('ta-ret-arrived')?.value || '';
+      appState.taEntries.push({
+        id: 'ta_' + (Date.now() + 99) + '_' + Math.random().toString(36).slice(2, 6),
+        date: retDate,
+        train: rTrain,
+        left: rLeft,
+        arrived: rArr,
+        from: rFrom,
+        to: rTo,
+        kms: item.kms,
+        gt8km: item.gt8km,
+        pct: retDate > date ? 100 : item.pct,
+        object: retDate > date ? item.object : 'Return to HQ',
+        tripGroupId: grpId,
+        rate: retDate > date ? +fullRate.toFixed(2) : 0,
+        conv: item.conv,
+        ref20: item.ref20,
+        isHalt: false
+      });
+      showToast(addedHalts > 0 ? `Outward + ${addedHalts} Halt + Return row add ho gayi` : 'Outward + Return row (timings ke sath) add ho gayi');
+    } else {
+      showToast(isHalt ? 'Halt entry saved' : 'TA Entry saved');
+    }
+  }
+  saveState();
+  resetTaForm();
+  renderTaRecentRoutes();
+  renderTaEntries();
+}
+
+function editTaEntry(id) {
+  const item = (appState.taEntries || []).find(x => x.id === id);
+  if (!item) return;
+  taEditingId = id;
+  setTaSelectedDate(item.date);
+  if ($('ta-from')) $('ta-from').value = item.from || '';
+  if ($('ta-to')) $('ta-to').value = item.to || '';
+  if ($('ta-train')) $('ta-train').value = item.train || '';
+  if ($('ta-left')) $('ta-left').value = item.left || '';
+  if ($('ta-arrived')) $('ta-arrived').value = item.arrived || '';
+  if ($('ta-kms')) $('ta-kms').value = item.kms || '';
+  if ($('ta-gt8km')) $('ta-gt8km').checked = Boolean(item.gt8km);
+  if ($('ta-object')) $('ta-object').value = item.object || '';
+  if ($('ta-conv')) $('ta-conv').value = item.conv || '';
+  if ($('ta-ref20')) $('ta-ref20').value = item.ref20 || '';
+  if ($('ta-is-halt')) $('ta-is-halt').checked = Boolean(item.isHalt);
+  onTaPctSelect(item.pct || 100);
+  if ($('ta-rate')) $('ta-rate').value = item.rate ?? 0;
+  if ($('ta-form-title')) $('ta-form-title').innerHTML = '<i class="fa-solid fa-pen text-amber-600"></i> Edit TA Entry';
+  if ($('ta-save-btn-txt')) $('ta-save-btn-txt').textContent = 'Update TA Entry';
+  $('ta-cancel-edit-btn')?.classList.remove('hidden');
+  $('ta-main')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function addTaHaltAfter(id) {
+  const src = (appState.taEntries || []).find(x => x.id === id);
+  if (!src) return;
+  const nextDt = new Date(src.date + 'T00:00:00');
+  nextDt.setDate(nextDt.getDate() + 1);
+  const nextIso = formatDateISO(nextDt);
+  const rate = +(Number($('ta-daily-rate')?.value || appState.taSettings?.dailyRate || 625)).toFixed(2);
+  appState.taEntries.push({
+    id: 'ta_' + Date.now() + '_h',
+    date: nextIso,
+    train: 'HALT',
+    left: '',
+    arrived: '',
+    from: src.to || src.from,
+    to: 'HALT',
+    kms: 0,
+    gt8km: false,
+    pct: 100,
+    object: `Halt at ${src.to || src.from}`,
+    rate,
+    conv: '',
+    ref20: '',
+    isHalt: true
+  });
+  saveState();
+  renderTaEntries();
+  showToast('Halt row add ho gayi');
+}
+
+function deleteTaEntry(id) {
+  appState.taEntries = (appState.taEntries || []).filter(x => x.id !== id);
+  saveState();
+  renderTaEntries();
+}
+
+function renderTaEntries() {
+  ensureTaState();
+  const ym = $('ta-month')?.value || formatDateISO(new Date()).slice(0, 7);
+  if ($('ta-month-label')) $('ta-month-label').textContent = ym;
+  const rows = (appState.taEntries || []).filter(x => String(x.date || '').startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+  const total = +(rows.reduce((s, r) => s + (Number(r.rate) || 0), 0)).toFixed(2);
+  if ($('ta-total-amt')) $('ta-total-amt').textContent = fmtINR(total);
+  const box = $('ta-entries-list');
+  if (!box) return;
+  if (!rows.length) {
+    box.innerHTML = '<p class="text-xs text-slate-400 text-center py-5">Is mahine me abhi koi TA journey add nahi hai.</p>';
+    return;
+  }
+  box.innerHTML = rows.map(r => `
+    <div class="rounded-xl border ${r.isHalt ? 'border-amber-200 bg-amber-50/50' : 'border-slate-200 bg-slate-50/50'} p-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="min-w-0 space-y-0.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-extrabold text-slate-900 font-mono">${formatDateDDMMYYYY(r.date)}</span>
+          <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">${esc(r.train || '-')}</span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">${r.pct || 100}% • ₹${fmtINR(r.rate || 0)}</span>
+          ${r.gt8km ? '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">&gt;8 Km</span>' : ''}
+        </div>
+        <div class="text-xs font-bold text-slate-700">${esc(r.from)} → ${esc(r.to)} ${r.kms ? `(${r.kms} km)` : ''} ${r.left || r.arrived ? `• ${r.left || '--'} to ${r.arrived || '--'}` : ''}</div>
+        <div class="text-[11px] text-slate-500">${esc(r.object || '')}</div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="addTaHaltAfter('${esc(r.id)}')" title="Add Halt Next Day" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-extrabold">+ Halt</button>
+        <button type="button" onclick="editTaEntry('${esc(r.id)}')" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-indigo-700 flex items-center justify-center text-xs"><i class="fa-solid fa-pen"></i></button>
+        <button type="button" onclick="deleteTaEntry('${esc(r.id)}')" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+function numberToWordsINR(num) {
+  const val = +(Number(num) || 0).toFixed(2);
+  if (val === 0) return 'Zero Only';
+  const whole = Math.floor(val);
+  const paise = Math.round((val - whole) * 100);
+  const a = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+  const b = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eight','Ninety'];
+  b[8] = 'Eighty';
+  const two = n => n < 20 ? a[n] : b[Math.floor(n/10)] + (n%10 ? ' ' + a[n%10] : '');
+  const three = n => (Math.floor(n/100) ? a[Math.floor(n/100)] + ' Hundred ' : '') + two(n%100);
+  const conv = (n) => {
+    if (!n) return 'Zero';
+    let out = '';
+    const cr = Math.floor(n / 10000000); n %= 10000000;
+    const lk = Math.floor(n / 100000); n %= 100000;
+    const th = Math.floor(n / 1000); n %= 1000;
+    if (cr) out += two(cr) + ' Crore ';
+    if (lk) out += two(lk) + ' Lakh ';
+    if (th) out += two(th) + ' Thousand ';
+    if (n) out += three(n);
+    return out.trim();
+  };
+  let res = conv(whole);
+  if (paise > 0) res += ` Rupees and ${two(paise)} Paise`;
+  return res.trim() + ' Only';
+}
+
+function getTaPrintData() {
+  ensureTaState();
+  const ts = appState.taSettings;
+  const ym = $('ta-month')?.value || formatDateISO(new Date()).slice(0, 7);
+  const [yr, mo] = ym.split('-');
+  const mNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const monthLabel = `${mNames[Number(mo) - 1] || mo} ${yr}`;
+  const rows = (appState.taEntries || []).filter(x => String(x.date || '').startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+  const total = +(rows.reduce((s, r) => s + (Number(r.rate) || 0), 0)).toFixed(2);
+  const hqObj = findStationObj(ts.hqStation);
+  const hqTxt = hqObj ? `${hqObj.n} (${hqObj.c})` : (ts.hqStation || '');
+  const aadhaar = ($('ta-aadhaar')?.value || '').trim() || '________________';
+  return { ts, ym, monthLabel, rows, total, hqTxt, aadhaar };
+}
+
+function computeTaRemarkSpans(pageRows) {
+  const spans = Array(pageRows.length).fill(1);
+  for (let i = 0; i < pageRows.length; i++) {
+    const r = pageRows[i];
+    if (!r || spans[i] === 0) continue;
+    let cnt = 1;
+    for (let j = i + 1; j < pageRows.length; j++) {
+      const n = pageRows[j];
+      if (!n) break;
+      const sameGrp = (r.tripGroupId && n.tripGroupId && r.tripGroupId === n.tripGroupId) ||
+                      (n.isHalt && r.object && n.object === r.object);
+      if (sameGrp) { cnt++; spans[j] = 0; }
+      else break;
+    }
+    spans[i] = cnt;
+  }
+  return spans;
+}
+
+function renderTaPrintPageRows(pageRows, totalSlots) {
+  const padded = Array.from({length: totalSlots}, (_, i) => pageRows[i] || null);
+  const remSpans = computeTaRemarkSpans(padded);
+  const hasAnyJourney = padded.some(Boolean);
+  return padded.map((r, idx) => {
+    if (!r) {
+      return `<tr>
+        <td style="border:1px solid #000;height:20px;"></td>
+        <td style="border:1px solid #000;"></td>
+        <td style="border:1px solid #000;"></td>
+        <td style="border:1px solid #000;"></td>
+        <td style="border:1px solid #000;"></td>
+        <td style="border:1px solid #000;"></td>
+        ${idx === 0 && !hasAnyJourney ? `<td rowspan="${totalSlots}" style="border:1px solid #000;"></td>` : (!hasAnyJourney ? '' : '')}
+        <td style="border:1px solid #000;"></td>
+        <td style="border:1px solid #000;"></td>
+        <td style="border:1px solid #000;"></td>
+        <td style="border:1px solid #000;"></td>
+        <td style="border:1px solid #000;"></td>
+      </tr>`;
+    }
+    const isHaltRow = Boolean(r.isHalt || String(r.train || '').toUpperCase() === 'HALT');
+    const col234 = isHaltRow
+      ? `<td colspan="3" style="border:1px solid #000;padding:3px 2px;font-weight:800;letter-spacing:1px;">HALT</td>`
+      : `<td style="border:1px solid #000;padding:3px 2px;">${esc(r.train || '')}</td>
+         <td style="border:1px solid #000;padding:3px 2px;">${esc(r.left || '')}</td>
+         <td style="border:1px solid #000;padding:3px 2px;">${esc(r.arrived || '')}</td>`;
+    const col7 = (idx === 0 && hasAnyJourney)
+      ? `<td rowspan="${totalSlots}" style="border:1px solid #000;padding:4px 2px;font-weight:700;vertical-align:middle;text-align:center;"><div style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;margin:0 auto;letter-spacing:0.5px;">More than 8 Km</div></td>`
+      : '';
+    const rSpan = remSpans[idx];
+    const col9 = rSpan > 0
+      ? `<td ${rSpan > 1 ? `rowspan="${rSpan}"` : ''} style="border:1px solid #000;padding:3px 4px;text-align:center;vertical-align:middle;font-weight:600;">${esc(r.object || '')}</td>`
+      : '';
+    return `<tr>
+      <td style="border:1px solid #000;padding:3px 2px;white-space:nowrap;">${formatDateDDMMYYYY(r.date)}</td>
+      ${col234}
+      <td style="border:1px solid #000;padding:3px 2px;">${esc((r.from || '').split(' - ')[0])}</td>
+      <td style="border:1px solid #000;padding:3px 2px;">${esc((r.to || '').split(' - ')[0])}</td>
+      ${col7}
+      <td style="border:1px solid #000;padding:3px 2px;">${r.pct || 100}%</td>
+      ${col9}
+      <td style="border:1px solid #000;padding:3px 2px;font-weight:700;">${r.rate ? '₹' + fmtINR(r.rate) : ''}</td>
+      <td style="border:1px solid #000;padding:3px 2px;">${esc(r.conv || '')}</td>
+      <td style="border:1px solid #000;padding:3px 2px;">${esc(r.ref20 || '')}</td>
+    </tr>`;
+  }).join('');
+}
+
+function openTaPrintModal() {
+  const { ts, monthLabel, rows, total, hqTxt, aadhaar } = getTaPrintData();
+  const p1Rows = rows.slice(0, 14);
+  const p2Rows = rows.slice(14, 30);
+
+  const p1Html = renderTaPrintPageRows(p1Rows, 14);
+  const p2Html = renderTaPrintPageRows(p2Rows, 16);
+
+  $('printable-ta-area').innerHTML = `
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div style="font-weight:700;">मध्य रेल / ${esc(ts.zone || 'CENTRAL RAILWAY')}</div>
+        <div style="text-align:right;font-size:9.5px;line-height:1.35;">
+          <div><b>आधार नं. / Aadhaar No.</b> <span style="border-bottom:1px solid #000;padding:0 8px;">${esc(aadhaar)}</span></div>
+          <div>जी.ए. 31 एस.आर.सी/जी 1677</div>
+          <div>जी 69 एफ/जी 69 एफ/ए</div>
+          <div>GA 31 SRC/G 1677 | G 69 F/G 69 F/A</div>
+        </div>
+      </div>
+      <div style="text-align:center;font-weight:800;font-size:12.5px;margin-top:2px;">यात्रा भत्ता जर्नल / TRAVELLING ALLOWANCE JOURNAL</div>
+      <div style="text-align:center;font-size:10px;margin-bottom:5px;">नियम जिससे शासित है / Rules by which governed: <u>${esc(ts.rules || 'Railway TA Rules')}</u></div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:3px;">
+        <span>शाखा / Branch: <u>${esc(ts.branch || '__________')}</u></span>
+        <span>मंडल/जिला / Division: <u>${esc(ts.division || '__________')}</u></span>
+        <span>मुख्यालय / Headquarters at: <u>${esc(hqTxt || '__________')}</u></span>
+      </div>
+      <div style="margin-bottom:3px;">श्री / Smt <u>${esc(ts.empName || '__________________')}</u> द्वारा किए गए कार्यों का जर्नल, जिनके बारे में <u>${esc(monthLabel)}</u> के लिए भत्ता मांगा गया है।</div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:6px;align-items:baseline;">
+        <span>पदनाम / Designation: <u>${esc(ts.desig || '__________')}</u></span>
+        <span>वेतन / Pay: <u>${esc(ts.pay || '______')}</u></span>
+        <span>पे लेवल / Pay Level: <u>L-${esc(ts.payLevel || '5')}</u></span>
+        <span>बिल यूनिट / Bill Unit: <u>${esc(ts.billUnit || '______')}</u></span>
+        <span style="font-weight:800;">P.L. No. 83903239</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;text-align:center;font-size:9.5px;">
+        <thead>
+          <tr>
+            <th rowspan="2" style="border:1px solid #000;padding:3px;">माह और तारीख<br>Month &amp; Date</th>
+            <th rowspan="2" style="border:1px solid #000;padding:3px;">गाड़ी क्र.<br>Train No.</th>
+            <th rowspan="2" style="border:1px solid #000;padding:3px;">प्रस्थान<br>Time Left</th>
+            <th rowspan="2" style="border:1px solid #000;padding:3px;">आगमन<br>Arrived</th>
+            <th colspan="2" style="border:1px solid #000;padding:3px;">स्टेशन / Station</th>
+            <th rowspan="2" style="border:1px solid #000;padding:3px;">कि.मी.<br>Kms</th>
+            <th rowspan="2" style="border:1px solid #000;padding:3px;">दिन/रात<br>TA %</th>
+            <th rowspan="2" style="border:1px solid #000;padding:3px;width:24%;">यात्रा का उद्देश्य<br>Object of Journey</th>
+            <th rowspan="2" style="border:1px solid #000;padding:3px;">दर<br>Rate</th>
+            <th rowspan="2" style="border:1px solid #000;padding:3px;">सवारी<br>Conv.</th>
+            <th rowspan="2" style="border:1px solid #000;padding:3px;">मद 20<br>Ref 20</th>
+          </tr>
+          <tr>
+            <th style="border:1px solid #000;padding:2px;">से / From</th>
+            <th style="border:1px solid #000;padding:2px;">तक / To</th>
+          </tr>
+          <tr style="background:#f8fafc;">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n => `<th style="border:1px solid #000;padding:1px;">${n}</th>`).join('')}</tr>
+        </thead>
+        <tbody>${p1Html}</tbody>
+      </table>
+      <div style="display:flex;justify-content:space-between;font-size:9px;margin-top:4px;"><span>C.R.P.P./By/03-2020/02-19-0430/2,00,000 Forms</span><span>कृ.पृ.प./P.T.O.</span></div>
+    </div>
+
+    <div class="ta-page-break" style="margin-top:18px;padding-top:12px;border-top:2px dashed #cbd5e1;">
+      <table style="width:100%;border-collapse:collapse;text-align:center;font-size:9.5px;">
+        <thead><tr style="background:#f8fafc;">${[1,2,3,4,5,6,7,8,9,10,11,12].map(n => `<th style="border:1px solid #000;padding:2px;">${n}</th>`).join('')}</tr></thead>
+        <tbody>${p2Html}</tbody>
+      </table>
+      <div style="display:flex;justify-content:space-between;align-items:center;border:1px solid #000;border-top:0;padding:5px 8px;font-weight:700;">
+        <span>केवल रुपये <u>${esc(numberToWordsINR(total))}</u> के लिए मांग प्रस्तुत है।</span>
+        <span>कुल रुपये = ₹${fmtINR(total)}</span>
+      </div>
+      <div style="font-size:9.5px;margin-top:8px;line-height:1.45;">
+        <p>मैं प्रमाणित करता हूँ कि उपरोक्त <u>${esc(ts.empName || '__________________')}</u> इस अवधि के दौरान, जिसके लिए इस बिल में भत्ता मांगा गया है, रेलवे के कार्य से ड्यूटी पर मुख्यालय स्टेशन से बाहर गया था। किसी भी स्रोत से कोई अन्य यात्रा/दैनिक भत्ता नहीं लिया गया है।</p>
+        <p style="margin-top:4px;font-style:italic;">I hereby certify that the above mentioned <u>${esc(ts.empName || '__________________')}</u> was absent on duty from his head quarter's station during the period charged for in this bill on Railway business and that no TA/DA or any other remuneration has been drawn from any other source.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;margin-top:28px;font-size:9.5px;">
+        <div style="border-top:1px solid #000;padding-top:3px;">प्रति हस्ताक्षरित<br>Countersigned</div>
+        <div style="border-top:1px solid #000;padding-top:3px;">नियंत्रक अधिकारी<br>Controlling Officer</div>
+        <div style="border-top:1px solid #000;padding-top:3px;">कार्यालय प्रमुख<br>Head of Office</div>
+        <div style="border-top:1px solid #000;padding-top:3px;">भत्ता मांगने वाले अधिकारी का हस्ताक्षर<br>Signature of Officer Claiming T.A.</div>
+      </div>
+      <div style="font-size:8.5px;margin-top:8px;color:#334155;">टिप्पणी:- किसी एक रेलवे से दूसरी रेलवे पर स्थानांतरण होने पर यात्रा भत्ता बिल पर यह प्रमाणित किया जाना चाहिए कि मुफ्त पास या सरकारी खर्च पर यात्रा करने की सुविधा दी गई थी या नहीं।<br><i>Note:- On transfer from one Railway to another, certificate whether or not a free pass or Locomotion at Government expenses was allowed should be recorded on T.A. Bills.</i></div>
+    </div>
+  `;
+  $('ta-print-modal')?.classList.remove('hidden');
+}
+
+function buildTaFormPdfCanvases() {
+  const { ts, monthLabel, rows, total, hqTxt, aadhaar } = getTaPrintData();
+  // A4 Landscape (1754 x 1240)
+  const cols = [126, 108, 92, 92, 98, 98, 66, 84, 520, 118, 120, 120];
+  const tx = 56, tw = 1642;
+
+  const drawPageTableRows = (ctx, startY, rh, pageRows, totalSlots) => {
+    const padded = Array.from({length: totalSlots}, (_, i) => pageRows[i] || null);
+    const remSpans = computeTaRemarkSpans(padded);
+    const hasAny = padded.some(Boolean);
+    const colX = [];
+    let accX = tx;
+    cols.forEach(w => { colX.push(accX); accX += w; });
+
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2;
+    for (let idx = 0; idx < totalSlots; idx++) {
+      const y = startY + idx * rh;
+      const r = padded[idx];
+      const isHaltRow = Boolean(r && (r.isHalt || String(r.train || '').toUpperCase() === 'HALT'));
+      ctx.fillStyle = '#000'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+
+      // Col 1: Date DD/MM/YYYY
+      ctx.strokeRect(colX[0], y, cols[0], rh);
+      if (r) ctx.fillText(formatDateDDMMYYYY(r.date), colX[0] + cols[0] / 2, y + rh / 2 + 5);
+
+      // Col 2, 3, 4: Merge for HALT, separate otherwise
+      if (isHaltRow) {
+        const w234 = cols[1] + cols[2] + cols[3];
+        ctx.strokeRect(colX[1], y, w234, rh);
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('HALT', colX[1] + w234 / 2, y + rh / 2 + 6);
+        ctx.font = '14px sans-serif';
+      } else {
+        ctx.strokeRect(colX[1], y, cols[1], rh);
+        ctx.strokeRect(colX[2], y, cols[2], rh);
+        ctx.strokeRect(colX[3], y, cols[3], rh);
+        if (r) {
+          if (r.train) ctx.fillText(r.train, colX[1] + cols[1] / 2, y + rh / 2 + 5);
+          if (r.left) ctx.fillText(r.left, colX[2] + cols[2] / 2, y + rh / 2 + 5);
+          if (r.arrived) ctx.fillText(r.arrived, colX[3] + cols[3] / 2, y + rh / 2 + 5);
+        }
+      }
+
+      // Col 5 & 6: From, To
+      ctx.strokeRect(colX[4], y, cols[4], rh);
+      ctx.strokeRect(colX[5], y, cols[5], rh);
+      if (r) {
+        ctx.fillText((r.from || '').split(' - ')[0], colX[4] + cols[4] / 2, y + rh / 2 + 5);
+        ctx.fillText((r.to || '').split(' - ')[0], colX[5] + cols[5] / 2, y + rh / 2 + 5);
+      }
+
+      // Col 7: Kms -> merged vertical "More than 8 Km" (per page if entries exist on that page)
+      if (idx === 0) {
+        const totalH = rh * totalSlots;
+        ctx.strokeRect(colX[6], startY, cols[6], totalH);
+        if (hasAny) {
+          ctx.save();
+          ctx.translate(colX[6] + cols[6] / 2 + 5, startY + totalH / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.font = 'bold 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('More than 8 Km', 0, 0);
+          ctx.restore();
+        }
+      }
+
+      // Col 8: TA %
+      ctx.strokeRect(colX[7], y, cols[7], rh);
+      if (r) ctx.fillText((r.pct || 100) + '%', colX[7] + cols[7] / 2, y + rh / 2 + 5);
+
+      // Col 9: Object of Journey (merged across multi-day trip/halt)
+      const rSpan = r ? remSpans[idx] : 1;
+      if (!r) {
+        ctx.strokeRect(colX[8], y, cols[8], rh);
+      } else if (rSpan > 0) {
+        const spanH = rh * rSpan;
+        ctx.strokeRect(colX[8], y, cols[8], spanH);
+        const objTxt = String(r.object || '');
+        if (objTxt) {
+          ctx.font = '14px sans-serif';
+          ctx.fillText(objTxt.slice(0, 30), colX[8] + cols[8] / 2, y + spanH / 2 + (objTxt.length > 30 ? -4 : 5));
+          if (objTxt.length > 30) ctx.fillText(objTxt.slice(30, 60), colX[8] + cols[8] / 2, y + spanH / 2 + 14);
+        }
+      }
+
+      // Col 10, 11, 12: Rate, Conv, Ref 20
+      ctx.strokeRect(colX[9], y, cols[9], rh);
+      ctx.strokeRect(colX[10], y, cols[10], rh);
+      ctx.strokeRect(colX[11], y, cols[11], rh);
+      if (r) {
+        if (r.rate) { ctx.font = 'bold 14px sans-serif'; ctx.fillText('₹' + fmtINR(r.rate), colX[9] + cols[9] / 2, y + rh / 2 + 5); ctx.font = '14px sans-serif'; }
+        if (r.conv) ctx.fillText(String(r.conv).slice(0, 10), colX[10] + cols[10] / 2, y + rh / 2 + 5);
+        if (r.ref20) ctx.fillText(String(r.ref20).slice(0, 10), colX[11] + cols[11] / 2, y + rh / 2 + 5);
+      }
+    }
+  };
+
+  // Page 1 (Front - A4 Landscape)
+  const c1 = document.createElement('canvas'); c1.width = 1754; c1.height = 1240;
+  const ctx1 = c1.getContext('2d');
+  ctx1.fillStyle = '#fff'; ctx1.fillRect(0, 0, c1.width, c1.height);
+  ctx1.fillStyle = '#000';
+  ctx1.textAlign = 'left'; ctx1.font = 'bold 20px sans-serif';
+  ctx1.fillText(`मध्य रेल / ${ts.zone || 'CENTRAL RAILWAY'}`, 56, 52);
+  ctx1.textAlign = 'right'; ctx1.font = 'bold 15px sans-serif';
+  ctx1.fillText(`आधार नं. / Aadhaar No.: ${aadhaar}`, 1698, 44);
+  ctx1.font = '14px sans-serif';
+  ctx1.fillText('जी.ए. 31 एस.आर.सी/जी 1677  |  जी 69 एफ/जी 69 एफ/ए  |  GA 31 SRC/G 1677', 1698, 66);
+
+  ctx1.textAlign = 'center'; ctx1.font = 'bold 24px sans-serif';
+  ctx1.fillText('यात्रा भत्ता जर्नल / TRAVELLING ALLOWANCE JOURNAL', 877, 98);
+  ctx1.font = '15px sans-serif';
+  ctx1.fillText(`नियम जिससे शासित है / Rules by which governed: ${ts.rules || 'Railway TA Rules'}`, 877, 124);
+
+  ctx1.textAlign = 'left'; ctx1.font = '16px sans-serif';
+  ctx1.fillText(`शाखा/Branch: ${ts.branch || '________'}     मंडल/Division: ${ts.division || '________'}     मुख्यालय/HQ: ${hqTxt || '________'}`, 56, 156);
+  ctx1.fillText(`श्री/Smt ${ts.empName || '________________'} द्वारा किए गए कार्यों का जर्नल — माह / Month: ${monthLabel}`, 56, 184);
+  ctx1.fillText(`पदनाम/Desig: ${ts.desig || '________'}   वेतन/Pay: ${ts.pay || '____'}   पे लेवल/Level: L-${ts.payLevel || '5'}   बिल यूनिट/Bill Unit: ${ts.billUnit || '____'}`, 56, 212);
+  ctx1.textAlign = 'right'; ctx1.font = 'bold 16px sans-serif';
+  ctx1.fillText('P.L. No. 83903239', 1698, 212);
+
+  let y1 = 232;
+  ctx1.fillStyle = '#f8fafc'; ctx1.fillRect(tx, y1, tw, 80);
+  ctx1.strokeStyle = '#000'; ctx1.lineWidth = 1.4; ctx1.strokeRect(tx, y1, tw, 80);
+  const hdrs1 = ['Month&\nDate','Train\nNo.','Time\nLeft','Time\nArrived','From','To','Kms','Day/Night\nTA %','Object of Journey','Rate','Conv.','Ref\n20'];
+  let cx = tx; ctx1.fillStyle = '#000'; ctx1.font = 'bold 14px sans-serif'; ctx1.textAlign = 'center';
+  hdrs1.forEach((h, i) => {
+    ctx1.strokeRect(cx, y1, cols[i], 56);
+    const lines = h.split('\n');
+    lines.forEach((ln, li) => ctx1.fillText(ln, cx + cols[i] / 2, y1 + (lines.length === 1 ? 32 : 22 + li * 18)));
+    ctx1.strokeRect(cx, y1 + 56, cols[i], 24);
+    ctx1.fillText(String(i + 1), cx + cols[i] / 2, y1 + 73);
+    cx += cols[i];
+  });
+  y1 += 80;
+  drawPageTableRows(ctx1, y1, 62, rows.slice(0, 14), 14); y1 += 14 * 62;
+  ctx1.textAlign = 'left'; ctx1.font = '14px sans-serif';
+  ctx1.fillText('C.R.P.P./By/03-2020/02-19-0430/2,00,000 Forms', 56, 1212);
+  ctx1.textAlign = 'right'; ctx1.fillText('कृ.पृ.प./P.T.O.', 1698, 1212);
+
+  // Page 2 (Back - A4 Landscape)
+  const c2 = document.createElement('canvas'); c2.width = 1754; c2.height = 1240;
+  const ctx2 = c2.getContext('2d');
+  ctx2.fillStyle = '#fff'; ctx2.fillRect(0, 0, c2.width, c2.height);
+  let y2 = 42, rx2 = tx;
+  ctx2.fillStyle = '#f8fafc'; ctx2.fillRect(tx, y2, tw, 30);
+  ctx2.fillStyle = '#000'; ctx2.font = 'bold 15px sans-serif'; ctx2.textAlign = 'center';
+  for (let i = 0; i < 12; i++) {
+    ctx2.strokeStyle = '#000'; ctx2.lineWidth = 1.4;
+    ctx2.strokeRect(rx2, y2, cols[i], 30);
+    ctx2.fillText(String(i + 1), rx2 + cols[i] / 2, y2 + 21);
+    rx2 += cols[i];
+  }
+  y2 += 30;
+  drawPageTableRows(ctx2, y2, 54, rows.slice(14, 30), 16); y2 += 16 * 54;
+  ctx2.strokeStyle = '#000'; ctx2.strokeRect(tx, y2, tw, 42);
+  ctx2.textAlign = 'left'; ctx2.font = 'bold 16px sans-serif';
+  ctx2.fillText(`केवल रुपये ${numberToWordsINR(total)} के लिए मांग प्रस्तुत है।`, tx + 10, y2 + 27);
+  ctx2.textAlign = 'right';
+  ctx2.fillText(`कुल रुपये = ₹${fmtINR(total)}`, tx + tw - 12, y2 + 27);
+  y2 += 64;
+  ctx2.textAlign = 'left'; ctx2.font = '14px sans-serif';
+  ctx2.fillText(`मैं प्रमाणित करता हूँ कि उपरोक्त ${ts.empName || '________________'} रेलवे के कार्य से ड्यूटी पर मुख्यालय स्टेशन से बाहर गया था। किसी भी स्रोत से कोई अन्य यात्रा/दैनिक भत्ता नहीं लिया गया है।`, tx, y2);
+  ctx2.fillText(`I hereby certify that ${ts.empName || '________________'} was absent on duty from HQ on Railway business and no other TA/DA was drawn.`, tx, y2 + 22);
+
+  const sigY = 1148;
+  const sigs = ['प्रति हस्ताक्षरित / Countersigned', 'नियंत्रक अधिकारी / Controlling Officer', 'कार्यालय प्रमुख / Head of Office', 'Signature of Officer Claiming T.A.'];
+  sigs.forEach((s, i) => {
+    const sx = tx + i * 425;
+    ctx2.beginPath(); ctx2.moveTo(sx, sigY); ctx2.lineTo(sx + 360, sigY); ctx2.stroke();
+    ctx2.textAlign = 'center'; ctx2.font = '14px sans-serif';
+    ctx2.fillText(s, sx + 180, sigY + 22);
+  });
+  return [c1, c2];
+}
+
+function shareTaPdf() {
+  const [c1, c2] = buildTaFormPdfCanvases();
+  const pdf = canvasesToPdfBlob([c1, c2]);
+  const file = new File([pdf], 'Central_Railway_TA_Journal.pdf', { type: 'application/pdf' });
+  const prev = document.createElement('canvas');
+  prev.width = c1.width; prev.height = c1.height + c2.height + 20;
+  const pctx = prev.getContext('2d');
+  pctx.fillStyle = '#e2e8f0'; pctx.fillRect(0, 0, prev.width, prev.height);
+  pctx.drawImage(c1, 0, 0);
+  pctx.drawImage(c2, 0, c1.height + 20);
+  shareFileOrModal(file, prev.toDataURL('image/jpeg', 0.85), 'Central Railway TA Journal (GA 31 SRC/G 1677)', true);
+}
+
+function printTaForm() {
+  document.body.classList.add('printing-ta');
+  let st = document.getElementById('ta-landscape-print-style');
+  if (!st) {
+    st = document.createElement('style');
+    st.id = 'ta-landscape-print-style';
+    st.textContent = '@media print { @page { size: A4 landscape; margin: 5mm; } }';
+    document.head.appendChild(st);
+  }
+  const cleanup = () => {
+    document.body.classList.remove('printing-ta');
+    document.getElementById('ta-landscape-print-style')?.remove();
+  };
+  window.addEventListener('afterprint', cleanup, { once: true });
+  setTimeout(() => { window.print(); setTimeout(cleanup, 1500); }, 120);
+}
+</script>
 </body>
 </html>
