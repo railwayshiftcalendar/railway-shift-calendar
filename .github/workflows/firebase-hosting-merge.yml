@@ -6,11 +6,31 @@ on:
   push:
     branches:
       - main
+
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Auto build OTA www.zip & version.json
+        run: |
+          if [ -d "public" ] && [ -f "public/index.html" ]; then
+            WEB_DIR="public"
+          else
+            WEB_DIR="."
+          fi
+          mkdir -p "$WEB_DIR/ota"
+          rm -f "$WEB_DIR/ota/www.zip"
+          cd "$WEB_DIR"
+          FILES="index.html"
+          for f in manifest.json icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png favicon-32.png; do
+            [ -f "$f" ] && FILES="$FILES $f"
+          done
+          zip -r "ota/www.zip" $FILES
+          VER="1.0.${{ github.run_number }}"
+          printf '{\n  "version": "%s",\n  "url": "https://railway-shift-calender.web.app/ota/www.zip"\n}\n' "$VER" > "ota/version.json"
+
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
