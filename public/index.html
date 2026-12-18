@@ -493,7 +493,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
 
         <div class="space-y-1">
           <div class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide px-1">Support &amp; Resources</div>
-          <button onclick="document.getElementById('how-to-use-modal').classList.remove('hidden')" class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-slate-50 text-xs font-semibold text-slate-700 transition text-left"><i class="fa-regular fa-circle-question text-slate-400 w-4 text-center"></i> How to Use App</button>
+          <button onclick="openHowToUseModal()" class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-slate-50 text-xs font-semibold text-slate-700 transition text-left"><i class="fa-regular fa-circle-question text-slate-400 w-4 text-center"></i> How to Use App</button>
           <button onclick="switchTab('contact')" class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-slate-50 text-xs font-semibold text-slate-700 transition text-left"><i class="fa-regular fa-envelope text-slate-400 w-4 text-center"></i> Contact Admin</button>
           <button onclick="document.getElementById('privacy-modal').classList.remove('hidden')" class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-slate-50 text-xs font-semibold text-slate-700 transition text-left"><i class="fa-solid fa-shield-halved text-slate-400 w-4 text-center"></i> Privacy Policy</button>
           <button onclick="openShareAppModal()" class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-lg hover:bg-slate-50 text-xs font-semibold text-slate-700 transition text-left"><i class="fa-solid fa-share-nodes text-slate-400 w-4 text-center"></i> Share App</button>
@@ -4770,7 +4770,7 @@ function setLang(l) { LANG = l; try { localStorage.setItem('rsc_lang', l); } cat
     <button onclick="closeSettingsDrawer();openAiSupportModal()" class="w-full flex items-center justify-between p-3.5 hover:bg-indigo-50 font-bold text-indigo-700"><span><i class="fa-solid fa-robot text-indigo-600 mr-2.5"></i>AI App Support (Help)</span><i class="fa-solid fa-chevron-right text-xs text-indigo-400"></i></button>
     <button onclick="switchTab('contact');closeSettingsDrawer()" class="w-full flex items-center justify-between p-3.5 hover:bg-slate-50 font-semibold text-slate-800"><span><i class="fa-solid fa-headset text-slate-500 mr-2.5"></i>Contact Us</span><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></button>
     <button onclick="openLeaveRuleModal();closeSettingsDrawer()" class="w-full flex items-center justify-between p-3.5 hover:bg-slate-50 font-semibold text-slate-800"><span><i class="fa-solid fa-book-open text-slate-500 mr-2.5"></i>Railway Leave Rules</span><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></button>
-    <button onclick="document.getElementById('how-to-use-modal').classList.remove('hidden');closeSettingsDrawer()" class="w-full flex items-center justify-between p-3.5 hover:bg-slate-50 font-semibold text-slate-800"><span><i class="fa-solid fa-circle-play text-slate-500 mr-2.5"></i>How to Use App</span><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></button>
+    <button onclick="openHowToUseModal();closeSettingsDrawer()" class="w-full flex items-center justify-between p-3.5 hover:bg-slate-50 font-semibold text-slate-800"><span><i class="fa-solid fa-circle-play text-slate-500 mr-2.5"></i>How to Use App</span><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></button>
     <button onclick="document.getElementById('about-modal').classList.remove('hidden');closeSettingsDrawer()" class="w-full flex items-center justify-between p-3.5 hover:bg-slate-50 font-semibold text-slate-800"><span><i class="fa-solid fa-circle-info text-slate-500 mr-2.5"></i>About Us</span><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></button>
     <button onclick="openShareAppModal();closeSettingsDrawer()" class="w-full flex items-center justify-between p-3.5 hover:bg-slate-50 font-semibold text-slate-800"><span><i class="fa-solid fa-share-nodes text-slate-500 mr-2.5"></i>Share App</span><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></button>
     <button onclick="document.getElementById('privacy-modal').classList.remove('hidden');closeSettingsDrawer()" class="w-full flex items-center justify-between p-3.5 hover:bg-slate-50 font-semibold text-slate-800"><span><i class="fa-solid fa-shield-halved text-slate-500 mr-2.5"></i>Privacy Policy</span><i class="fa-solid fa-chevron-right text-xs text-slate-400"></i></button>
@@ -4891,12 +4891,18 @@ function setLang(l) { LANG = l; try { localStorage.setItem('rsc_lang', l); } cat
 
 <div id="how-to-use-modal" class="hidden fixed inset-0 z-[190] bg-slate-950/60 p-3 flex items-center justify-center no-print" onclick="if(event.target===this)this.classList.add('hidden')">
  <div class="bg-white rounded-2xl max-w-xl w-full max-h-[86vh] flex flex-col overflow-hidden shadow-2xl">
-  <div class="px-4 py-3 bg-indigo-950 text-white flex items-center justify-between shrink-0"><h3 class="font-extrabold text-base">How to Use Railway Shift Calendar</h3><button onclick="$('how-to-use-modal').classList.add('hidden')" class="w-7 h-7 rounded-lg bg-white/15 font-bold">✕</button></div>
-  <div class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
-   <p><b>1. Daily Duty &amp; Shift Marking:</b> Calendar par kisi bhi date par tap karke apni shift (Morning, Evening, Night, General, Rest, CL, LAP, NH) mark karein. Long-press se ek saath kai dates select kar sakte hain.</p>
-   <p><b>2. Extra OT &amp; Double Duty:</b> Toolbar me <b>⏱ + OT</b> mode chalu karke kisi bhi duty date par +1h/+2h/+4h extra hours jod sakte hain. Ek hi din me 2 shifts (jaise 00–05 + 08–16) add karne ke liye date drawer me Double Duty presets use karein.</p>
-   <p><b>3. 14-Day OT Management &amp; Voucher:</b> Har 14 din ke period me aapke total counted hours (CL/LAP 06:51 samet) aur 96-hour roster quota ke hisaab se net Overtime automatic calculate hota hai, jise aap Central Railway G227F/A form me 1 page par print ya WhatsApp share kar sakte hain.</p>
+  <div class="px-4 py-3 bg-indigo-950 text-white flex items-center justify-between shrink-0">
+   <h3 class="font-extrabold text-base"><i class="fa-regular fa-circle-question mr-1.5"></i>How to Use App</h3>
+   <div class="flex items-center gap-2">
+    <div class="inline-flex rounded-lg bg-white/15 p-0.5 text-[11px] font-bold">
+     <button type="button" onclick="renderHowToUse('en')" id="htu-btn-en" class="px-2 py-1 rounded">EN</button>
+     <button type="button" onclick="renderHowToUse('hi')" id="htu-btn-hi" class="px-2 py-1 rounded">हिन्दी</button>
+     <button type="button" onclick="renderHowToUse('mr')" id="htu-btn-mr" class="px-2 py-1 rounded">मराठी</button>
+    </div>
+    <button type="button" onclick="$('how-to-use-modal').classList.add('hidden')" class="w-7 h-7 rounded-lg bg-white/15 font-bold">✕</button>
+   </div>
   </div>
+  <div id="how-to-use-body" class="p-4 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
  </div>
 </div>
 
@@ -6478,6 +6484,28 @@ function openLeaveRuleModal(){renderLeaveRule(LANG==='mr'?'mr':(LANG==='hi'?'hi'
 function renderLeaveRule(l){
  $('leave-rule-body').innerHTML=LEAVE_RULES_DATA[l]||LEAVE_RULES_DATA.en;
  ['en','hi','mr'].forEach(k=>{const b=$('lr-btn-'+k);if(b)b.className='px-2 py-1 rounded '+(k===l?'bg-white text-indigo-950':'text-white');});
+}
+const HOW_TO_USE_DATA={
+ en:`<div class="space-y-3">
+  <p><b>1. Daily Duty &amp; Shift Marking:</b> Tap any date on the calendar to mark your shift (Morning, Evening, Night, General, Rest, CL, LAP, NH). Long-press to select multiple dates at once.</p>
+  <p><b>2. Extra OT &amp; Double Duty:</b> Turn on the <b>⏱ + OT</b> mode in the toolbar to add extra hours (+1h/+2h/+4h) to any duty date. To log 2 shifts on the same day (such as 00–05 + 08–16), use the Double Duty presets in the date drawer.</p>
+  <p><b>3. 14-Day OT Management &amp; Voucher:</b> For every 14-day period, net Overtime is calculated automatically based on your total counted hours (including CL/LAP 06:51) and the 96-hour roster quota. You can print it on 1 page in the Central Railway G227F/A form or share it on WhatsApp.</p>
+ </div>`,
+ hi:`<div class="space-y-3">
+  <p><b>1. दैनिक ड्यूटी और शिफ्ट मार्किंग:</b> कैलेंडर पर किसी भी तारीख पर टैप करके अपनी शिफ्ट (Morning, Evening, Night, General, Rest, CL, LAP, NH) मार्क करें। लॉन्ग-प्रेस से एक साथ कई तारीखें चुन सकते हैं।</p>
+  <p><b>2. एक्स्ट्रा OT और डबल ड्यूटी:</b> टूलबार में <b>⏱ + OT</b> मोड चालू करके किसी भी ड्यूटी तारीख पर +1h/+2h/+4h अतिरिक्त घंटे जोड़ सकते हैं। एक ही दिन में 2 शिफ्ट (जैसे 00–05 + 08–16) जोड़ने के लिए डेट ड्रॉअर में Double Duty प्रीसेट का उपयोग करें।</p>
+  <p><b>3. 14-दिन OT मैनेजमेंट और वाउचर:</b> हर 14 दिन की अवधि में आपके कुल काउंटेड घंटे (CL/LAP 06:51 सहित) और 96-घंटे के रोस्टर कोटे के हिसाब से नेट ओवरटाइम अपने-आप कैलकुलेट होता है। इसे आप Central Railway G227F/A फॉर्म में 1 पेज पर प्रिंट या WhatsApp शेयर कर सकते हैं।</p>
+ </div>`,
+ mr:`<div class="space-y-3">
+  <p><b>1. दैनंदिन ड्युटी आणि शिफ्ट मार्किंग:</b> कॅलेंडरवरील कोणत्याही तारखेवर टॅप करून तुमची शिफ्ट (Morning, Evening, Night, General, Rest, CL, LAP, NH) मार्क करा. लाँग-प्रेस करून एकाच वेळी अनेक तारखा निवडता येतात.</p>
+  <p><b>2. एक्स्ट्रा OT आणि डबल ड्युटी:</b> टूलबारमधील <b>⏱ + OT</b> मोड चालू करून कोणत्याही ड्युटी तारखेवर +1h/+2h/+4h अतिरिक्त तास जोडू शकता. एकाच दिवशी 2 शिफ्ट्स (उदा. 00–05 + 08–16) जोडण्यासाठी डेट ड्रॉअरमधील Double Duty प्रीसेट वापरा.</p>
+  <p><b>3. 14-दिवस OT व्यवस्थापन आणि व्हाउचर:</b> प्रत्येक 14 दिवसांच्या कालावधीत तुमचे एकूण मोजलेले तास (CL/LAP 06:51 सह) आणि 96 तासांच्या रोस्टर कोट्यानुसार निव्वळ ओव्हरटाईम आपोआप मोजला जातो. तो तुम्ही Central Railway G227F/A फॉर्ममध्ये 1 पानावर प्रिंट किंवा WhatsApp वर शेअर करू शकता.</p>
+ </div>`
+};
+function openHowToUseModal(){renderHowToUse(LANG==='mr'?'mr':(LANG==='hi'?'hi':'en'));$('how-to-use-modal').classList.remove('hidden');}
+function renderHowToUse(l){
+ $('how-to-use-body').innerHTML=HOW_TO_USE_DATA[l]||HOW_TO_USE_DATA.en;
+ ['en','hi','mr'].forEach(k=>{const b=$('htu-btn-'+k);if(b)b.className='px-2 py-1 rounded '+(k===l?'bg-white text-indigo-950':'text-white');});
 }
 let lpYear=new Date().getFullYear(), lpMonth=new Date().getMonth(), lpCurType='CL', lpPlan={};
 function openLeavePlannerModal(){lpPlan={...(appState.plannedLeaves||{})};lpSetType(lpCurType);renderLeavePlanner();$('leave-planner-modal').classList.remove('hidden');}
@@ -9685,10 +9713,33 @@ function printTaForm() {
   const OTA_KEY = 'rsc_ota_applied_version';
   let otaBusy = false;
   let otaPendingBundleId = '';
+  let otaCurrentVersion = 'Built-in';
   let otaStatusText = CapUpdater ? 'Ready to check' : 'Plugin missing — rebuild APK once';
 
   if (CapUpdater && typeof CapUpdater.notifyAppReady === 'function') {
     try { CapUpdater.notifyAppReady(); } catch (_) {}
+  }
+
+  async function syncRunningOtaVersion() {
+    if (!CapUpdater || typeof CapUpdater.current !== 'function') {
+      otaCurrentVersion = localStorage.getItem(OTA_KEY) || 'Built-in';
+      return otaCurrentVersion;
+    }
+    try {
+      const cur = await CapUpdater.current();
+      const ver = String((cur && cur.bundle && cur.bundle.version) || '').trim();
+      const bid = String((cur && cur.bundle && cur.bundle.id) || '').trim();
+      if (ver && bid !== 'builtin' && ver.toLowerCase() !== 'builtin') {
+        otaCurrentVersion = ver;
+        localStorage.setItem(OTA_KEY, ver);
+      } else {
+        otaCurrentVersion = 'Built-in';
+        localStorage.removeItem(OTA_KEY);
+      }
+    } catch (_) {
+      otaCurrentVersion = 'Built-in';
+    }
+    return otaCurrentVersion;
   }
 
   function renderOtaSettingsCard() {
@@ -9702,7 +9753,7 @@ function printTaForm() {
         card.className = 'bg-white rounded-2xl border border-slate-200 p-3 space-y-2';
         pushWrap.parentNode.insertBefore(card, pushWrap.nextSibling);
       }
-      const curVer = localStorage.getItem(OTA_KEY) || 'Built-in';
+      const curVer = otaCurrentVersion || 'Built-in';
       card.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
@@ -9752,7 +9803,7 @@ function printTaForm() {
       const bundleUrl = String((info && info.url) || '').trim();
       if (!remoteVer || !bundleUrl || !bundleUrl.startsWith('https://')) throw new Error('Invalid version.json');
 
-      const appliedVer = localStorage.getItem(OTA_KEY) || '';
+      const appliedVer = await syncRunningOtaVersion();
       if (appliedVer === remoteVer && !manual) {
         otaStatusText = 'Up to date';
         renderOtaSettingsCard();
@@ -9776,8 +9827,7 @@ function printTaForm() {
 
       otaPendingBundleId = bundle.id;
       await CapUpdater.next({ id: bundle.id });
-      localStorage.setItem(OTA_KEY, remoteVer);
-      otaStatusText = 'Updated to ' + remoteVer + ' (applies on next open)';
+      otaStatusText = 'Ready ' + remoteVer + ' (applies on next open)';
       renderOtaSettingsCard();
       if (typeof showToast === 'function') {
         showToast('Auto-update ' + remoteVer + ' ready — agli baar open par live ✅');
@@ -9803,6 +9853,7 @@ function printTaForm() {
       return r;
     };
   }
+  syncRunningOtaVersion().then(renderOtaSettingsCard);
   setTimeout(renderOtaSettingsCard, 1200);
   setTimeout(() => checkForOtaUpdate(false), 2500);
   if (CapApp && typeof CapApp.addListener === 'function') {
