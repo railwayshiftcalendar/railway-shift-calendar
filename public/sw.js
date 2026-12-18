@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rsc-cache-v25';
+const CACHE_NAME = 'rsc-cache-v26';
 const CORE_ASSETS = [
   '/',
   '/index.html',
