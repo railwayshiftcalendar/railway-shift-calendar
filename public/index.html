@@ -3775,7 +3775,14 @@ async function verifyOtpCode(e) {
 }
 async function googleLogin() {
   authErr('');
-  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+  const isCapNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  const redirectTo = isCapNative
+    ? 'railwayshiftcalendar://login-callback'
+    : (location.origin + location.pathname);
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo }
+  });
   if (error) authErr(sbErr(error));
 }
 async function passLogin(e) {
@@ -7344,9 +7351,10 @@ Neeche diye gaye buttons par tap karein ya apna sawal Hindi/Hinglish me likhein/
   }
   setTimeout(maybeShowPushOptin, 2500);
 
-  // Silently refresh FCM token if already enabled
+  // Silently refresh FCM token if already enabled (web/PWA only; Capacitor uses native push)
   setTimeout(async () => {
     try {
+      if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) return;
       if (!navigator.onLine || !('Notification' in window) || Notification.permission !== 'granted') return;
       if (!appState?.notifConfig?.enabled) return;
       const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js', { scope: '/firebase-cloud-messaging-push-scope' });
@@ -9336,6 +9344,343 @@ function printTaForm() {
     const file = new File([pdf], fname, { type: 'application/pdf' });
     shareFileOrModal(file, canvases[0].toDataURL('image/jpeg', 0.86), title, true);
   };
+})();
+</script>
+
+<script>
+/* ---------- Capacitor Native Bridge: Push Notifications + Hardware Back Button ---------- */
+(function initCapacitorNativeBridge() {
+  function isNativeCap() {
+    try {
+      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    } catch (_) {
+      return false;
+    }
+  }
+  if (!isNativeCap()) return;
+
+  const plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+  const Push = plugins.PushNotifications;
+  const CapApp = plugins.App;
+
+  /* 1. Native Android Push Notifications (no Chrome logo / no Chrome permission needed) */
+  let pushListenersBound = false;
+  function bindNativePushListeners() {
+    if (!Push || pushListenersBound) return;
+    pushListenersBound = true;
+
+    const NATIVE_FCM_KEY = 'rsc_native_fcm_token';
+    function syncNativeFcmTokenToCloud(force) {
+      try {
+        const tok = (localStorage.getItem(NATIVE_FCM_KEY) || '').trim();
+        if (!tok || typeof appState === 'undefined') return;
+        if (!appState.notifConfig) appState.notifConfig = { enabled: false, fcmToken: '', lastCat: '' };
+        const changed = appState.notifConfig.fcmToken !== tok || !appState.notifConfig.enabled;
+        if (changed || force) {
+          appState.notifConfig.enabled = true;
+          appState.notifConfig.fcmToken = tok;
+          if (typeof saveState === 'function') saveState();
+          if (typeof pushCloud === 'function') pushCloud();
+        }
+        if (typeof renderNativeShiftPushUI === 'function') renderNativeShiftPushUI();
+      } catch (_) {}
+    }
+
+    Push.addListener('registration', token => {
+      try {
+        const tok = token && token.value ? String(token.value).trim() : '';
+        if (!tok) return;
+        localStorage.setItem(NATIVE_FCM_KEY, tok);
+        syncNativeFcmTokenToCloud(true);
+        if (typeof showToast === 'function') showToast('Shift reminders ON');
+      } catch (_) {}
+    });
+
+    // Re-apply native Android FCM token after Supabase login/cloud pull
+    if (typeof sb !== 'undefined' && sb && sb.auth && typeof sb.auth.onAuthStateChange === 'function') {
+      sb.auth.onAuthStateChange((ev) => {
+        if (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION' || ev === 'TOKEN_REFRESHED') {
+          setTimeout(() => syncNativeFcmTokenToCloud(false), 1800);
+          setTimeout(() => syncNativeFcmTokenToCloud(false), 5000);
+        }
+      });
+    }
+    setTimeout(() => syncNativeFcmTokenToCloud(false), 6000);
+
+    Push.addListener('registrationError', () => {
+      if (typeof showToast === 'function') showToast('Notification setup failed — try again');
+    });
+
+    Push.addListener('pushNotificationReceived', notif => {
+      try {
+        const data = (notif && notif.data) || {};
+        const title = (notif && notif.title) || data.title || 'Railway Shift Reminder';
+        const body = (notif && notif.body) || data.body || '';
+        if (typeof addInAppPushNotif === 'function') {
+          addInAppPushNotif({ title, message: body, link: data.url || '', t: Date.now(), read: false });
+        }
+        if (typeof showToast === 'function') showToast(`${title}: ${body}`.slice(0, 90));
+      } catch (_) {}
+    });
+
+    Push.addListener('pushNotificationActionPerformed', action => {
+      try {
+        const notif = (action && action.notification) || {};
+        const data = notif.data || {};
+        const title = notif.title || data.title || 'Railway Shift Reminder';
+        const body = notif.body || data.body || '';
+        if (typeof addInAppPushNotif === 'function' && (title || body)) {
+          addInAppPushNotif({ title, message: body, link: data.url || '', t: Date.now(), read: true });
+        }
+        if (typeof switchTab === 'function') switchTab('calendar');
+      } catch (_) {}
+    });
+  }
+
+  async function enableNativeShiftPush() {
+    if (!Push) {
+      if (typeof showToast === 'function') showToast('Push plugin unavailable');
+      return;
+    }
+    try {
+      bindNativePushListeners();
+      let perm = await Push.checkPermissions();
+      if (perm.receive !== 'granted') {
+        perm = await Push.requestPermissions();
+      }
+      if (perm.receive !== 'granted') {
+        if (typeof showToast === 'function') showToast('Notification permission denied');
+        return;
+      }
+      await Push.register();
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('Could not enable notifications');
+    }
+  }
+
+  // Override web push opt-in, toggle, and Settings UI pill cleanly inside Capacitor
+  function renderNativeShiftPushUI() {
+    const w = document.getElementById('settings-push-wrap');
+    if (!w) return;
+    const cfg = (typeof appState !== 'undefined' && appState.notifConfig) || {};
+    const on = Boolean(cfg.enabled && cfg.fcmToken);
+    w.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-semibold text-slate-800 text-sm flex items-center gap-2"><i class="fa-solid fa-bell text-slate-500"></i><span>Shift Alerts</span></div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Roster ke hisab se shift reminder</div>
+        </div>
+        <button type="button" onclick="toggleShiftPushNotifications()" class="rounded-full bg-slate-200 p-1 flex items-center gap-1 text-xs font-bold shrink-0">
+          <span class="px-2.5 py-1 rounded-full transition ${!on ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">OFF</span>
+          <span class="px-2.5 py-1 rounded-full transition ${on ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-500'}">ON</span>
+        </button>
+      </div>`;
+  }
+  window.renderSettingsPushBox = renderNativeShiftPushUI;
+  window.enableShiftPushNotifications = enableNativeShiftPush;
+  window.toggleShiftPushNotifications = function() {
+    const cfg = (typeof appState !== 'undefined' && appState.notifConfig) || {};
+    const on = Boolean(cfg.enabled && cfg.fcmToken);
+    if (on) {
+      if (typeof appState !== 'undefined' && appState.notifConfig) {
+        appState.notifConfig.enabled = false;
+        if (typeof saveState === 'function') saveState();
+      }
+      renderNativeShiftPushUI();
+      if (typeof showToast === 'function') showToast('Shift reminders OFF');
+      return;
+    }
+    return enableNativeShiftPush();
+  };
+  // Keep UI pill synced whenever Settings drawer opens
+  const origOpenSettings = window.openSettings;
+  if (typeof origOpenSettings === 'function') {
+    window.openSettings = function() {
+      const r = origOpenSettings.apply(this, arguments);
+      setTimeout(renderNativeShiftPushUI, 60);
+      return r;
+    };
+  }
+  setTimeout(renderNativeShiftPushUI, 800);
+
+  // Auto-refresh native FCM token if already granted/enabled
+  setTimeout(async () => {
+    try {
+      if (!Push) return;
+      bindNativePushListeners();
+      const perm = await Push.checkPermissions();
+      if (perm.receive === 'granted') {
+        await Push.register();
+      } else if (!(typeof appState !== 'undefined' && appState.notifConfig && appState.notifConfig.enabled)) {
+        const authEl = document.getElementById('auth-overlay');
+        const authOpen = authEl && !authEl.classList.contains('hidden') && authEl.style.display !== 'none';
+        if (!authOpen) document.getElementById('push-optin-modal')?.classList.remove('hidden');
+      }
+    } catch (_) {}
+  }, 2200);
+
+  /* 2. Native Android Hardware Back Button */
+  const MODAL_CLOSE_ORDER = [
+    'daily-note-modal',
+    'db-import-modal',
+    'push-optin-modal',
+    'ot-nh-modal',
+    'diary-modal',
+    'ta-station-modal',
+    'ta-cal-modal',
+    'ta-print-modal',
+    'ot-period-modal',
+    'nh-modal',
+    'quick-ot-modal',
+    'remark-modal',
+    'cr-modal',
+    'lp-pick-modal',
+    'leave-planner-modal',
+    'manage-leave-modal',
+    'leave-rule-modal',
+    'preset-modal',
+    'print-preview-modal',
+    'media-share-modal',
+    'app-backup-modal',
+    'set-password-modal',
+    'share-app-modal',
+    'notif-modal',
+    'about-modal',
+    'how-to-use-modal',
+    'ai-support-modal',
+    'privacy-modal',
+    'settings-drawer'
+  ];
+
+  function isVisible(el) {
+    if (!el) return false;
+    if (el.classList.contains('hidden')) return false;
+    if (el.style && el.style.display === 'none') return false;
+    return el.offsetParent !== null || getComputedStyle(el).position === 'fixed';
+  }
+
+  function closeTopOpenOverlay() {
+    for (const id of MODAL_CLOSE_ORDER) {
+      const el = document.getElementById(id);
+      if (isVisible(el)) {
+        if (id === 'daily-note-modal' && typeof closeDailyNoteModal === 'function') closeDailyNoteModal();
+        else if (id === 'db-import-modal' && typeof closeDbImportModal === 'function') closeDbImportModal();
+        else if (id === 'app-backup-modal' && typeof closeAppModal === 'function') closeAppModal();
+        else el.classList.add('hidden');
+        return true;
+      }
+    }
+    return false;
+  }
+
+  if (CapApp && typeof CapApp.addListener === 'function') {
+    // Handle Google OAuth deep-link callback back into Capacitor app
+    async function handleOAuthDeepLink(url) {
+      try {
+        if (!url || !url.startsWith('railwayshiftcalendar://login-callback')) return;
+        if (typeof sb === 'undefined' || !sb || !sb.auth) return;
+
+        const hashPart = url.includes('#') ? url.split('#')[1] : '';
+        const queryPart = url.includes('?') ? url.split('?')[1].split('#')[0] : '';
+        const hashParams = new URLSearchParams(hashPart);
+        const queryParams = new URLSearchParams(queryPart);
+
+        const errMsg = hashParams.get('error_description') || queryParams.get('error_description') || hashParams.get('error') || queryParams.get('error');
+        if (errMsg) {
+          if (typeof authErr === 'function') authErr(decodeURIComponent(errMsg.replace(/\+/g, ' ')));
+          return;
+        }
+
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        const code = queryParams.get('code');
+
+        if (accessToken && refreshToken) {
+          const { error } = await sb.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+          if (error) throw error;
+        } else if (code && typeof sb.auth.exchangeCodeForSession === 'function') {
+          const { error } = await sb.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+        } else {
+          return;
+        }
+
+        if (typeof showToast === 'function') showToast('Google Login successful ✅');
+        if (typeof closeAuthModal === 'function') closeAuthModal();
+      } catch (err) {
+        if (typeof authErr === 'function') authErr(typeof sbErr === 'function' ? sbErr(err) : (err.message || 'Login failed'));
+        else if (typeof showToast === 'function') showToast('Login failed: ' + (err.message || 'Unknown error'));
+      }
+    }
+
+    CapApp.addListener('appUrlOpen', (event) => {
+      if (event && event.url) handleOAuthDeepLink(event.url);
+    });
+
+    if (typeof CapApp.getLaunchUrl === 'function') {
+      CapApp.getLaunchUrl().then((res) => {
+        if (res && res.url) handleOAuthDeepLink(res.url);
+      }).catch(() => {});
+    }
+
+    CapApp.addListener('backButton', () => {
+      try {
+        if (closeTopOpenOverlay()) return;
+        const homeSec = document.getElementById('page-home');
+        if (homeSec && homeSec.classList.contains('hidden') && typeof switchTab === 'function') {
+          switchTab('home');
+          return;
+        }
+        CapApp.exitApp();
+      } catch (_) {}
+    });
+  }
+
+  // Self-hosted OTA live updates via @capgo/capacitor-updater (Firebase Hosting)
+  const CapUpdater = plugins.CapacitorUpdater;
+  if (CapUpdater && typeof CapUpdater.notifyAppReady === 'function') {
+    const OTA_VERSION_URL = 'https://railway-shift-calender.web.app/ota/version.json';
+    const OTA_KEY = 'rsc_ota_applied_version';
+    let otaBusy = false;
+
+    try { CapUpdater.notifyAppReady(); } catch (_) {}
+
+    async function checkForOtaUpdate() {
+      if (otaBusy || !navigator.onLine) return;
+      otaBusy = true;
+      try {
+        const res = await fetch(OTA_VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const info = await res.json();
+        const remoteVer = String((info && info.version) || '').trim();
+        const bundleUrl = String((info && info.url) || '').trim();
+        if (!remoteVer || !bundleUrl || !bundleUrl.startsWith('https://')) return;
+
+        const appliedVer = localStorage.getItem(OTA_KEY) || '';
+        if (appliedVer === remoteVer) return;
+
+        const bundle = await CapUpdater.download({ url: bundleUrl, version: remoteVer });
+        if (bundle && bundle.id) {
+          await CapUpdater.next({ id: bundle.id });
+          localStorage.setItem(OTA_KEY, remoteVer);
+          if (typeof showToast === 'function') {
+            showToast('Naya update ready hai — app restart karein! ✅');
+          }
+        }
+      } catch (_) {
+        // Silent fail when offline or version.json not deployed yet
+      } finally {
+        otaBusy = false;
+      }
+    }
+
+    setTimeout(checkForOtaUpdate, 4000);
+    if (CapApp && typeof CapApp.addListener === 'function') {
+      CapApp.addListener('appStateChange', (state) => {
+        if (state && state.isActive) checkForOtaUpdate();
+      });
+    }
+  }
 })();
 </script>
 </body>
