@@ -6433,8 +6433,11 @@ async function submitStrongPassword(){
  }catch(e){err.textContent=(e&&e.message)||'Password set karne ke liye pehle Login karein.';}
 }
 function openShareAppModal(){
+ const defaultUrl='https://drive.google.com/file/d/1utmb58H_1Bdj6-o96kiepZ8JGUAhx8kY/view?usp=sharing';
  const saved=localStorage.getItem('rsc_apk_url')||'';
- $('share-apk-url').value=saved||'https://drive.google.com/file/d/1R_YNwK4FVwxmXzyRMfn1XKin0noJTnem/view?usp=sharing';
+ const useUrl=(!saved || saved.includes('1R_YNwK4FVwxmXzyRMfn1XKin0noJTnem')) ? defaultUrl : saved;
+ if(useUrl===defaultUrl) localStorage.setItem('rsc_apk_url', defaultUrl);
+ $('share-apk-url').value=useUrl;
  $('share-app-modal').classList.remove('hidden');
 }
 function shareApkWhatsApp(){
