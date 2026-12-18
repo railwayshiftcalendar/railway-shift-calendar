@@ -9768,7 +9768,9 @@ function printTaForm() {
       renderOtaSettingsCard();
       if (manual && typeof showToast === 'function') showToast('Downloading update ' + remoteVer + '...');
 
-      const bundle = await CapUpdater.download({ url: bundleUrl + '?v=' + encodeURIComponent(remoteVer), version: remoteVer });
+      // Clean .zip URL (no query string) for strict native downloaders
+      const cleanBundleUrl = bundleUrl.split('?')[0];
+      const bundle = await CapUpdater.download({ url: cleanBundleUrl, version: remoteVer });
       if (!bundle || !bundle.id) throw new Error('Bundle download failed');
 
       otaPendingBundleId = bundle.id;
