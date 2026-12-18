@@ -9677,48 +9677,132 @@ function printTaForm() {
 
   // Self-hosted OTA live updates via @capgo/capacitor-updater (Firebase Hosting)
   const CapUpdater = plugins.CapacitorUpdater;
+  const OTA_VERSION_URL = 'https://railway-shift-calender.web.app/ota/version.json';
+  const OTA_KEY = 'rsc_ota_applied_version';
+  let otaBusy = false;
+  let otaPendingBundleId = '';
+  let otaStatusText = CapUpdater ? 'Ready to check' : 'Plugin missing — rebuild APK once';
+
   if (CapUpdater && typeof CapUpdater.notifyAppReady === 'function') {
-    const OTA_VERSION_URL = 'https://railway-shift-calender.web.app/ota/version.json';
-    const OTA_KEY = 'rsc_ota_applied_version';
-    let otaBusy = false;
-
     try { CapUpdater.notifyAppReady(); } catch (_) {}
+  }
 
-    async function checkForOtaUpdate() {
-      if (otaBusy || !navigator.onLine) return;
-      otaBusy = true;
-      try {
-        const res = await fetch(OTA_VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) return;
-        const info = await res.json();
-        const remoteVer = String((info && info.version) || '').trim();
-        const bundleUrl = String((info && info.url) || '').trim();
-        if (!remoteVer || !bundleUrl || !bundleUrl.startsWith('https://')) return;
-
-        const appliedVer = localStorage.getItem(OTA_KEY) || '';
-        if (appliedVer === remoteVer) return;
-
-        const bundle = await CapUpdater.download({ url: bundleUrl, version: remoteVer });
-        if (bundle && bundle.id) {
-          await CapUpdater.next({ id: bundle.id });
-          localStorage.setItem(OTA_KEY, remoteVer);
-          if (typeof showToast === 'function') {
-            showToast('Naya update ready hai — app restart karein! ✅');
-          }
-        }
-      } catch (_) {
-        // Silent fail when offline or version.json not deployed yet
-      } finally {
-        otaBusy = false;
+  function renderOtaSettingsCard() {
+    try {
+      const pushWrap = document.getElementById('settings-push-wrap');
+      if (!pushWrap || !pushWrap.parentNode) return;
+      let card = document.getElementById('settings-ota-wrap');
+      if (!card) {
+        card = document.createElement('div');
+        card.id = 'settings-ota-wrap';
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-3 space-y-2';
+        pushWrap.parentNode.insertBefore(card, pushWrap.nextSibling);
       }
-    }
+      const curVer = localStorage.getItem(OTA_KEY) || 'Built-in';
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-semibold text-slate-800 text-sm flex items-center gap-2"><i class="fa-solid fa-cloud-arrow-down text-indigo-600"></i><span>Auto Update</span></div>
+            <div class="text-[11px] text-slate-500 mt-0.5 truncate">Version: <b>${curVer}</b> • ${otaStatusText}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold shrink-0">AUTO ON</span>
+        </div>`;
+    } catch (_) {}
+  }
 
-    setTimeout(checkForOtaUpdate, 4000);
-    if (CapApp && typeof CapApp.addListener === 'function') {
-      CapApp.addListener('appStateChange', (state) => {
-        if (state && state.isActive) checkForOtaUpdate();
-      });
+  window.applyOtaUpdateNow = async function () {
+    if (!CapUpdater || !otaPendingBundleId) return;
+    try {
+      otaStatusText = 'Applying update...';
+      renderOtaSettingsCard();
+      await CapUpdater.set({ id: otaPendingBundleId });
+    } catch (e) {
+      otaStatusText = 'Apply failed: ' + (e && e.message ? e.message : String(e));
+      renderOtaSettingsCard();
+      if (typeof showToast === 'function') showToast(otaStatusText);
     }
+  };
+
+  async function checkForOtaUpdate(manual) {
+    if (!CapUpdater || typeof CapUpdater.download !== 'function') {
+      otaStatusText = 'OTA plugin missing (rebuild APK once)';
+      renderOtaSettingsCard();
+      if (manual && typeof showToast === 'function') showToast(otaStatusText);
+      return;
+    }
+    if (otaBusy) return;
+    if (!navigator.onLine) {
+      otaStatusText = 'Offline';
+      renderOtaSettingsCard();
+      if (manual && typeof showToast === 'function') showToast('Internet OFF hai');
+      return;
+    }
+    otaBusy = true;
+    otaStatusText = 'Checking...';
+    renderOtaSettingsCard();
+    try {
+      const res = await fetch(OTA_VERSION_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const info = await res.json();
+      const remoteVer = String((info && info.version) || '').trim();
+      const bundleUrl = String((info && info.url) || '').trim();
+      if (!remoteVer || !bundleUrl || !bundleUrl.startsWith('https://')) throw new Error('Invalid version.json');
+
+      const appliedVer = localStorage.getItem(OTA_KEY) || '';
+      if (appliedVer === remoteVer && !manual) {
+        otaStatusText = 'Up to date';
+        renderOtaSettingsCard();
+        return;
+      }
+      if (appliedVer === remoteVer && manual) {
+        otaStatusText = 'Already latest (' + remoteVer + ')';
+        renderOtaSettingsCard();
+        if (typeof showToast === 'function') showToast('App already latest version par hai ✅');
+        return;
+      }
+
+      otaStatusText = 'Downloading ' + remoteVer + '...';
+      renderOtaSettingsCard();
+      if (manual && typeof showToast === 'function') showToast('Downloading update ' + remoteVer + '...');
+
+      const bundle = await CapUpdater.download({ url: bundleUrl + '?v=' + encodeURIComponent(remoteVer), version: remoteVer });
+      if (!bundle || !bundle.id) throw new Error('Bundle download failed');
+
+      otaPendingBundleId = bundle.id;
+      await CapUpdater.next({ id: bundle.id });
+      localStorage.setItem(OTA_KEY, remoteVer);
+      otaStatusText = 'Updated to ' + remoteVer + ' (applies on next open)';
+      renderOtaSettingsCard();
+      if (typeof showToast === 'function') {
+        showToast('Auto-update ' + remoteVer + ' ready — agli baar open par live ✅');
+      }
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : String(err || 'Unknown error');
+      otaStatusText = 'Error: ' + msg.slice(0, 60);
+      renderOtaSettingsCard();
+      if (manual && typeof showToast === 'function') showToast('Update error: ' + msg.slice(0, 70));
+    } finally {
+      otaBusy = false;
+      renderOtaSettingsCard();
+    }
+  }
+
+  window.checkForOtaUpdateManual = function () { return checkForOtaUpdate(true); };
+
+  if (typeof window.openSettingsDrawer === 'function') {
+    const _origOpenSet = window.openSettingsDrawer;
+    window.openSettingsDrawer = function () {
+      const r = _origOpenSet.apply(this, arguments);
+      setTimeout(renderOtaSettingsCard, 80);
+      return r;
+    };
+  }
+  setTimeout(renderOtaSettingsCard, 1200);
+  setTimeout(() => checkForOtaUpdate(false), 2500);
+  if (CapApp && typeof CapApp.addListener === 'function') {
+    CapApp.addListener('appStateChange', (state) => {
+      if (state && state.isActive) checkForOtaUpdate(false);
+    });
   }
 })();
 </script>
