@@ -22,14 +22,23 @@ jobs:
           fi
           mkdir -p "$WEB_DIR/ota"
           rm -f "$WEB_DIR/ota/www.zip"
-          cd "$WEB_DIR"
-          FILES="index.html"
-          for f in manifest.json icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png favicon-32.png; do
-            [ -f "$f" ] && FILES="$FILES $f"
-          done
-          zip -r "ota/www.zip" $FILES
+          python3 - "$WEB_DIR" << 'EOF'
+          import os, sys, zipfile
+          web_dir = sys.argv[1]
+          out_zip = os.path.join(web_dir, "ota", "www.zip")
+          files = [
+              "index.html", "manifest.json", "icon-192.png",
+              "icon-512.png", "icon-maskable-512.png",
+              "apple-touch-icon.png", "favicon-32.png"
+          ]
+          with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_STORED) as zf:
+              for name in files:
+                  full = os.path.join(web_dir, name)
+                  if os.path.isfile(full):
+                      zf.write(full, arcname=name)
+          EOF
           VER="1.0.${{ github.run_number }}"
-          printf '{\n  "version": "%s",\n  "url": "https://railway-shift-calender.web.app/ota/www.zip"\n}\n' "$VER" > "ota/version.json"
+          printf '{\n  "version": "%s",\n  "url": "https://railway-shift-calender.web.app/ota/www.zip"\n}\n' "$VER" > "$WEB_DIR/ota/version.json"
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
