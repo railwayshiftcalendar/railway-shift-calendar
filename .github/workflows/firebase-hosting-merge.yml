@@ -31,7 +31,8 @@ jobs:
               "icon-512.png", "icon-maskable-512.png",
               "apple-touch-icon.png", "favicon-32.png"
           ]
-          with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_STORED) as zf:
+          with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+
               for name in files:
                   full = os.path.join(web_dir, name)
                   if os.path.isfile(full):
