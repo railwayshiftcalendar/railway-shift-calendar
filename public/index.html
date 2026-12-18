@@ -3204,8 +3204,13 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
 
     function getCrDeductionForRange(startIso, endIso) {
       let ded = 0;
-      Object.values(appState.entries || {}).forEach(e => {
-        if (e && e.type === 'cr' && e.crDate && e.crDate >= startIso && e.crDate <= endIso) {
+      Object.entries(appState.entries || {}).forEach(([takenIso, e]) => {
+        if (!e || e.type !== 'cr' || !e.crDate) return;
+        const crDateInPeriod = e.crDate >= startIso && e.crDate <= endIso;
+        const takenInSamePeriod = takenIso >= startIso && takenIso <= endIso;
+        // Only deduct when the CR is taken in a DIFFERENT period;
+        // if taken in the same period, that day is already 00:00 so deducting again double-cuts 08:00.
+        if (crDateInPeriod && !takenInSamePeriod) {
           ded += Number(e.crMinutes || 480);
         }
       });
@@ -3481,7 +3486,10 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       if (startIso && endIso) {
         Object.entries(appState.entries || {}).forEach(([takenIso, en]) => {
           if (en && en.type === 'cr' && en.crDate && en.crDate >= startIso && en.crDate <= endIso) {
-            crTakenRemarks.push(`CR of ${formatDateDDMMYYYY(en.crDate)} Taken on ${formatDateDDMMYYYY(takenIso)}`);
+            const takenInSamePeriod = takenIso >= startIso && takenIso <= endIso;
+            if (!takenInSamePeriod) {
+              crTakenRemarks.push(`CR of ${formatDateDDMMYYYY(en.crDate)} Taken on ${formatDateDDMMYYYY(takenIso)}`);
+            }
           }
         });
       }
@@ -3557,9 +3565,12 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       rows.forEach(r => {
         const en = r.entry;
         const isDuty = en && en.type === 'duty';
-        const autoRos = (en && !en.rosOverride) ? getRosterForDate(r.iso) : null;
         const isRestEntry = en && (en.type === 'rest' || (en.code || '').toUpperCase() === 'REST');
-        const showRosOnEntry = isDuty || isRestEntry;
+        const isCrEntry = en && (en.type === 'cr' || (en.code || '').toUpperCase() === 'CR');
+        const schedRos = getRosterForDate(r.iso);
+        // On REST/CR days (e.g., Sunday's rest/CR taken on Monday), still display scheduled roster hours if rosFrom is blank
+        const autoRos = (en && !en.rosOverride) ? schedRos : ((isRestEntry || isCrEntry) && !(en && en.rosFrom) ? schedRos : null);
+        const showRosOnEntry = isDuty || isRestEntry || isCrEntry;
         const effRosFrom = autoRos ? (autoRos.type === 'rest' ? 'REST' : (showRosOnEntry ? autoRos.from : '')) : (showRosOnEntry ? (en.rosFrom || '') : '');
         const effRosTo = autoRos ? (autoRos.type === 'rest' ? '' : (showRosOnEntry ? autoRos.to : '')) : (showRosOnEntry ? (en.rosTo || '') : '');
         const isRestRoster = effRosFrom.toUpperCase() === 'REST';
@@ -3619,7 +3630,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
             date: r.ddmmyyyy || '',
             rosFrom: effRosFrom,
             rosTo: effRosTo,
-            actFrom: isDuty ? (en.actFrom || '') : (en ? en.code : ''),
+            actFrom: isDuty ? (en.actFrom || '') : (isCrEntry ? 'REST' : (en ? en.code : '')),
             actTo: isDuty ? (en.actTo || '') : '',
             extFrom: sExtF,
             extTo: sExtT,
@@ -9539,9 +9550,12 @@ function printTaForm() {
     'manage-leave-modal',
     'leave-rule-modal',
     'preset-modal',
+    'preset-manager-modal',
     'print-preview-modal',
     'media-share-modal',
+    'share-pdf-modal',
     'app-backup-modal',
+    'app-modal',
     'set-password-modal',
     'share-app-modal',
     'notif-modal',
@@ -9549,7 +9563,9 @@ function printTaForm() {
     'how-to-use-modal',
     'ai-support-modal',
     'privacy-modal',
-    'settings-drawer'
+    'date-drawer-wrapper',
+    'rsc-profile-panel',
+    'rsc-settings-backdrop'
   ];
 
   function isVisible(el) {
@@ -9566,6 +9582,8 @@ function printTaForm() {
         if (id === 'daily-note-modal' && typeof closeDailyNoteModal === 'function') closeDailyNoteModal();
         else if (id === 'db-import-modal' && typeof closeDbImportModal === 'function') closeDbImportModal();
         else if (id === 'app-backup-modal' && typeof closeAppModal === 'function') closeAppModal();
+        else if (id === 'date-drawer-wrapper' && typeof closeDateDrawer === 'function') closeDateDrawer();
+        else if (id === 'rsc-settings-backdrop' && typeof closeSettingsDrawer === 'function') closeSettingsDrawer();
         else el.classList.add('hidden');
         return true;
       }
@@ -9623,12 +9641,33 @@ function printTaForm() {
       }).catch(() => {});
     }
 
+    let lastCapBackTs = 0;
     CapApp.addListener('backButton', () => {
       try {
+        // 1. Close top open modal, shift drawer, profile panel, or settings drawer
         if (closeTopOpenOverlay()) return;
+
+        // 2. If inside a Calculator sub-tool (OT/Salary/etc.), return to Calculator Hub
+        const calcSec = document.getElementById('page-calculator');
+        const otWrap = document.getElementById('calc-ot-wrap');
+        const otherWrap = document.getElementById('calc-other-wrap');
+        if (calcSec && !calcSec.classList.contains('hidden') &&
+            ((otWrap && !otWrap.classList.contains('hidden')) || (otherWrap && !otherWrap.classList.contains('hidden')))) {
+          if (typeof backToCalcHub === 'function') { backToCalcHub(); return; }
+        }
+
+        // 3. If not on Home tab, navigate back to Home tab
         const homeSec = document.getElementById('page-home');
         if (homeSec && homeSec.classList.contains('hidden') && typeof switchTab === 'function') {
-          switchTab('home');
+          switchTab('home', true);
+          return;
+        }
+
+        // 4. Double-press back on Home tab to exit app
+        const now = Date.now();
+        if (now - lastCapBackTs > 2000) {
+          lastCapBackTs = now;
+          if (typeof showToast === 'function') showToast('Exit karne ke liye dubara back dabayein');
           return;
         }
         CapApp.exitApp();
