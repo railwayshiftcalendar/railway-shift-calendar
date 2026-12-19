@@ -22,9 +22,9 @@ jobs:
           fi
           mkdir -p "$WEB_DIR/ota"
           rm -f "$WEB_DIR/ota/www.zip"
-          python3 - "$WEB_DIR" << 'EOF'
-          import os, sys, zipfile
-          web_dir = sys.argv[1]
+          python3 - "$WEB_DIR" "${{ github.run_number }}" << 'EOF'
+          import hashlib, json, os, sys, zipfile
+          web_dir, run_no = sys.argv[1], sys.argv[2]
           out_zip = os.path.join(web_dir, "ota", "www.zip")
           files = [
               "index.html", "manifest.json", "icon-192.png",
@@ -32,14 +32,20 @@ jobs:
               "apple-touch-icon.png", "favicon-32.png"
           ]
           with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
-
               for name in files:
                   full = os.path.join(web_dir, name)
                   if os.path.isfile(full):
                       zf.write(full, arcname=name)
+          sha = hashlib.sha256(open(out_zip, "rb").read()).hexdigest()
+          ver_data = {
+              "version": f"1.0.{run_no}",
+              "url": "https://railway-shift-calender.web.app/ota/www.zip",
+              "checksum": sha
+          }
+          with open(os.path.join(web_dir, "ota", "version.json"), "w") as f:
+              json.dump(ver_data, f, indent=2)
+          print("Built OTA:", ver_data)
           EOF
-          VER="1.0.${{ github.run_number }}"
-          printf '{\n  "version": "%s",\n  "url": "https://railway-shift-calender.web.app/ota/www.zip"\n}\n' "$VER" > "$WEB_DIR/ota/version.json"
 
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
