@@ -9801,6 +9801,7 @@ function printTaForm() {
       const info = await res.json();
       const remoteVer = String((info && info.version) || '').trim();
       const bundleUrl = String((info && info.url) || '').trim();
+      const remoteChecksum = String((info && info.checksum) || '').trim();
       if (!remoteVer || !bundleUrl || !bundleUrl.startsWith('https://')) throw new Error('Invalid version.json');
 
       const appliedVer = await syncRunningOtaVersion();
@@ -9822,7 +9823,9 @@ function printTaForm() {
 
       // Clean .zip URL (no query string) for strict native downloaders
       const cleanBundleUrl = bundleUrl.split('?')[0];
-      const bundle = await CapUpdater.download({ url: cleanBundleUrl, version: remoteVer });
+      const dlOpts = { url: cleanBundleUrl, version: remoteVer };
+      if (remoteChecksum) dlOpts.checksum = remoteChecksum;
+      const bundle = await CapUpdater.download(dlOpts);
       if (!bundle || !bundle.id) throw new Error('Bundle download failed');
 
       otaPendingBundleId = bundle.id;
