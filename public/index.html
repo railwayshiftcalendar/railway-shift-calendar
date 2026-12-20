@@ -247,14 +247,34 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
 
 
-  <div id="privacy-modal" class="fixed inset-0 z-[250] hidden bg-slate-900/70 p-4 flex items-center justify-center no-print">
-    <section class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 space-y-3">
-      <div class="flex items-center justify-between"><h2 class="text-lg font-extrabold">Privacy Policy — Railway Shift Calendar</h2><button type="button" onclick="document.getElementById('privacy-modal').classList.add('hidden')" class="rounded-lg bg-slate-100 px-3 py-1">Close</button></div>
-      <p class="text-sm text-slate-600">This app stores shift calendar, overtime, profile and settings data to provide its features. Account and cloud-sync services are provided by the configured authentication and database providers.</p>
-      <h3 class="font-bold">Information and storage</h3><p class="text-sm text-slate-600">App data may be stored in this browser and, when cloud sync is enabled, in the account's cloud database. Backup files are created only when you use the backup feature.</p>
-      <h3 class="font-bold">Aadhaar information</h3><p class="text-sm text-slate-600">Do not enter Aadhaar unless needed for a document. The app is intended not to include Aadhaar in cloud sync or backups; verify the generated document before sharing it.</p>
-      <h3 class="font-bold">Third-party services</h3><p class="text-sm text-slate-600">Authentication, hosting, email delivery and cloud storage may be handled by Supabase, Firebase, Google or the hosting provider according to the services enabled by the site owner.</p>
-      <h3 class="font-bold">Your choices and contact</h3><p class="text-sm text-slate-600">You can stop using the app and remove locally stored site data through your browser settings. For account-data deletion or privacy requests, contact the website owner. This policy should be updated with the owner's contact details and actual provider configuration before public launch.</p>
+  <div id="privacy-modal" class="fixed inset-0 z-[250] hidden bg-slate-900/70 p-4 flex items-center justify-center no-print" onclick="if(event.target===this)this.classList.add('hidden')">
+    <section class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 space-y-3 text-slate-700">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <h2 class="text-lg font-extrabold text-indigo-950">Privacy Policy — Railway Shift Calendar</h2>
+          <p class="text-[11px] text-slate-400 font-semibold">Last updated: December 20, 2026</p>
+        </div>
+        <button type="button" onclick="document.getElementById('privacy-modal').classList.add('hidden')" class="rounded-lg bg-slate-100 hover:bg-slate-200 px-3 py-1 text-xs font-bold text-slate-700">Close</button>
+      </div>
+      <p class="text-xs sm:text-sm leading-relaxed"><strong>Important Disclaimer:</strong> Railway Shift Calendar is a private, independent utility app. It is <strong>NOT</strong> the official app of Indian Railways, Central Railway, Ministry of Railways, or any government department.</p>
+      <h3 class="font-bold text-sm text-indigo-950">1. Information We Collect</h3>
+      <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1">
+        <li><strong>Account Info:</strong> Email address and basic profile identifier when you sign in using Google Sign-In or Email OTP/Password (optional — guest 72-hour trial is available).</li>
+        <li><strong>User-Entered Work Data:</strong> Shift roster, daily duty marks, overtime hours, leave entries, private daily notes, and employee details you choose to enter for vouchers/reports.</li>
+        <li><strong>Notification Token:</strong> A Firebase Cloud Messaging (FCM) device token is stored only if you enable Shift Alerts.</li>
+      </ul>
+      <h3 class="font-bold text-sm text-indigo-950">2. How Data Is Stored &amp; Used</h3>
+      <p class="text-xs sm:text-sm leading-relaxed">Your data is stored locally on your device for offline access. When you sign in, data is synced securely over HTTPS to your cloud account so you can restore it on another device. Your data is used only to provide app features (calendar, OT calculation, PDF vouchers, and shift reminders) and is <strong>never sold</strong>.</p>
+      <h3 class="font-bold text-sm text-indigo-950">3. Aadhaar Information</h3>
+      <p class="text-xs sm:text-sm leading-relaxed">Do not enter an Aadhaar number unless required for a document you generate locally. The app clears Aadhaar from cloud sync and backups; please review generated PDFs/images before sharing them.</p>
+      <h3 class="font-bold text-sm text-indigo-950">4. Third-Party Services</h3>
+      <p class="text-xs sm:text-sm leading-relaxed">The app uses the following trusted services strictly to operate: <strong>Supabase</strong> (authentication and cloud database), <strong>Google Firebase</strong> (hosting, app updates, and push notifications via FCM), and <strong>Google Sign-In</strong> (optional login). If advertising is added in a future update, this policy will be updated accordingly.</p>
+      <h3 class="font-bold text-sm text-indigo-950">5. Data Deletion &amp; Your Choices</h3>
+      <p class="text-xs sm:text-sm leading-relaxed">You can clear local data anytime via your device/app settings, disable Shift Alerts from Settings, or request permanent deletion of your account and cloud data by emailing <a href="mailto:railwayshiftcalendar@gmail.com?subject=Account%20Deletion%20Request%20-%20Railway%20Shift%20Calendar" class="text-indigo-700 font-bold underline">railwayshiftcalendar@gmail.com</a> (or using the in-app Delete Account option when enabled).</p>
+      <h3 class="font-bold text-sm text-indigo-950">6. Children's Privacy</h3>
+      <p class="text-xs sm:text-sm leading-relaxed">This app is intended for railway staff and adult users for personal shift record-keeping and is not directed to children under 13.</p>
+      <h3 class="font-bold text-sm text-indigo-950">7. Contact Us</h3>
+      <p class="text-xs sm:text-sm leading-relaxed">For any privacy questions or data requests, email us at <a href="mailto:railwayshiftcalendar@gmail.com" class="text-indigo-700 font-bold underline">railwayshiftcalendar@gmail.com</a>. Online version: <a href="https://railway-shift-calender.web.app/privacy.html" target="_blank" rel="noopener" class="text-indigo-700 font-bold underline">railway-shift-calender.web.app/privacy.html</a></p>
     </section>
   </div>
 
@@ -4275,7 +4295,7 @@ function saveProfile() {
 }
 
 /* ---------- Contact Us + Updates (notifications) ---------- */
-const CONTACT_EMAIL = 'useforall95@gmail.com';      // support email, e.g. 'support@example.com'
+const CONTACT_EMAIL = 'railwayshiftcalendar@gmail.com';      // support email, e.g. 'support@example.com'
 const CONTACT_WHATSAPP = '916263286813';   // country code + number, no + or spaces, e.g. '919876543210'
 const APP_VERSION = '1.0.0';   // change this each time you deploy a new version
 let notifs = [], notifToasted = false, lastNotifCheck = 0;
@@ -4938,7 +4958,7 @@ function setLang(l) { LANG = l; try { localStorage.setItem('rsc_lang', l); } cat
     <li><b>Secure Cloud Sync &amp; Backup:</b> Keep your shift records safe with optional account sync and backup.</li>
    </ul>
    <p class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-950"><b>Important Disclaimer:</b> This is a Private App. This is NOT the Official App of Indian Railways, Ministry of Railways, or any Government Department. It is an independent utility built for personal record-keeping and convenience of railway staff.</p>
-   <p><b>Contact &amp; Feedback:</b> Email: <a href="mailto:useforall95@gmail.com" class="text-indigo-700 font-bold underline">useforall95@gmail.com</a></p>
+   <p><b>Contact &amp; Feedback:</b> Email: <a href="mailto:railwayshiftcalendar@gmail.com" class="text-indigo-700 font-bold underline">railwayshiftcalendar@gmail.com</a></p>
   </div>
   <div id="about-hi" class="hidden p-5 overflow-y-auto text-xs text-slate-700 space-y-3 leading-relaxed">
    <p><b>Railway Shift Calendar में आपका स्वागत है</b></p>
@@ -4953,7 +4973,7 @@ function setLang(l) { LANG = l; try { localStorage.setItem('rsc_lang', l); } cat
     <li><b>सुरक्षित क्लाउड सिंक व बैकअप:</b> लॉगिन और बैकअप के ज़रिए आपका डेटा सुरक्षित रहता है।</li>
    </ul>
    <p class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-amber-950"><b>महत्वपूर्ण अस्वीकरण (Disclaimer):</b> यह एक प्राइवेट ऐप (Private App) है। यह भारतीय रेलवे (Indian Railways), रेल मंत्रालय या किसी भी सरकारी विभाग का आधिकारिक (Official) ऐप नहीं है।</p>
-   <p><b>संपर्क करें:</b> ईमेल: <a href="mailto:useforall95@gmail.com" class="text-indigo-700 font-bold underline">useforall95@gmail.com</a></p>
+   <p><b>संपर्क करें:</b> ईमेल: <a href="mailto:railwayshiftcalendar@gmail.com" class="text-indigo-700 font-bold underline">railwayshiftcalendar@gmail.com</a></p>
   </div>
  </div>
 </div>
@@ -6461,9 +6481,9 @@ async function submitStrongPassword(){
  }catch(e){err.textContent=(e&&e.message)||'Password set karne ke liye pehle Login karein.';}
 }
 function openShareAppModal(){
- const defaultUrl='https://drive.google.com/file/d/1bjmvvT_O6_A-QW0uMm0kbPYpOZTA8sVa/view?usp=sharing';
+ const defaultUrl='https://drive.google.com/file/d/10yNNlasDv-GzzAs4pUREOkbhn12sx_e8/view?usp=drivesdk';
  const saved=localStorage.getItem('rsc_apk_url')||'';
- const isOldDefault=!saved || saved.includes('1R_YNwK4FVwxmXzyRMfn1XKin0noJTnem') || saved.includes('1utmb58H_1Bdj6-o96kiepZ8JGUAhx8kY');
+ const isOldDefault=!saved || saved.includes('1R_YNwK4FVwxmXzyRMfn1XKin0noJTnem') || saved.includes('1utmb58H_1Bdj6-o96kiepZ8JGUAhx8kY') || saved.includes('1bjmvvT_O6_A-QW0uMm0kbPYpOZTA8sVa');
  const useUrl=isOldDefault ? defaultUrl : saved;
  if(useUrl===defaultUrl) localStorage.setItem('rsc_apk_url', defaultUrl);
  $('share-apk-url').value=useUrl;
