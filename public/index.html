@@ -1812,7 +1812,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           <button type="button" id="ot-form-edit-btn" onclick="toggleOtFormEdit()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
             <i class="fa-solid fa-pen"></i> <span>Edit Form</span>
           </button>
-          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
+          <button type="button" onclick="printOtForm()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
             <i class="fa-solid fa-print"></i> Print / Save PDF
           </button>
           <button onclick="shareOtWhatsApp()" class="px-3.5 py-2 rounded-xl bg-green-500 hover:bg-green-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
@@ -2007,11 +2007,10 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           <input type="file" accept=".db,.sqlite,.sqlite3,application/octet-stream" onchange="handleShiftDbFile(event)" class="hidden" />
         </label>
         <p class="text-[10px] text-slate-400 text-center -mt-1.5">Processed locally on your device — file is never uploaded to any server.</p>
-        <div class="border-t pt-3 space-y-2">
+        <div class="hidden border-t pt-3 space-y-2" aria-hidden="true">
           <div class="text-xs font-bold text-slate-700"><i class="fa-brands fa-google-drive text-emerald-600"></i> Google Drive Backup</div>
-          <input id="gd-cid" placeholder="Google OAuth Client ID (ek baar)" onchange="localStorage.setItem('shiftmate_gcid',this.value.trim())" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-mono" />
+          <input id="gd-cid" placeholder="Google OAuth Client ID" onchange="localStorage.setItem('shiftmate_gcid',this.value.trim())" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-mono" />
           <div class="grid grid-cols-2 gap-2"><button onclick="driveBackup()" class="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Drive par Backup</button><button onclick="driveRestore()" class="py-2 rounded-xl border border-blue-300 text-blue-700 text-xs font-bold">Drive se Restore</button></div>
-          <p class="text-[10px] text-slate-400">Google Cloud me Web Client ID banayein (Drive API on), app http://localhost ya https se kholein. File “RailwayShiftCalendar_&lt;user&gt;.json” aapke Drive me banegi.</p>
         </div>
       </div>
     </div>
@@ -3751,14 +3750,10 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
     function closeAppModal() { document.getElementById('app-backup-modal').classList.add('hidden'); }
 
     function exportBackupJson() {
+      const filename = `RailwayShiftCalendar_Backup_${formatDateISO(new Date())}.json`;
       const blob = new Blob([JSON.stringify(stripAadhaar(appState), null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `RailwayShiftCalendar_Backup_${formatDateISO(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup exported');
+      rscDownloadBlob(blob, filename, 'Railway Shift Calendar Backup');
+      if (!rscIsNativeCap()) showToast('Backup exported');
     }
 
     function importBackupJson(event) {
@@ -4268,6 +4263,11 @@ function renderReport() {
   $('rp-out').innerHTML = h;
 }
 function printDutyReport() {
+  if (rscIsNativeCap()) {
+    if (typeof showToast === 'function') showToast('Opening Duty Report PDF for Save / Print / Share...');
+    if (typeof shareReportWhatsApp === 'function') shareReportWhatsApp();
+    return;
+  }
   let root = document.getElementById('report-print-root');
   if (!root) {
     root = document.createElement('div');
@@ -5994,7 +5994,7 @@ function openMediaShareModal(file, previewDataUrl, caption, isPdf){
    <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 max-h-[55vh] overflow-auto flex justify-center"><img id="ms-img" class="max-h-[50vh] rounded-lg object-contain" alt="Preview" /></div>
    <div class="grid grid-cols-2 gap-2">
     <button type="button" id="ms-native-btn" onclick="triggerNativeFileShare()" class="py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold"><i class="fa-brands fa-whatsapp mr-1"></i>Share on WhatsApp</button>
-    <a id="ms-dl-btn" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold text-center"><i class="fa-solid fa-download mr-1"></i>Download</a>
+    <a id="ms-dl-btn" onclick="return rscHandleModalDownload(event)" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold text-center"><i class="fa-solid fa-download mr-1"></i>Download</a>
    </div>
    <p class="text-[11px] text-slate-500 text-center">Agar browser direct share support na kare, toh Download karke WhatsApp par bhejein.</p>
   </div>`;
@@ -6010,6 +6010,16 @@ function openMediaShareModal(file, previewDataUrl, caption, isPdf){
 }
 async function triggerNativeFileShare(){
  if(!_shareFile)return;
+ if(rscIsNativeCap()){
+  try{
+   await rscNativeWriteAndShare(_shareFile, _shareCaption || _shareFile.name, 'share');
+  }catch(e){
+   console.error('[RSC Share]', e);
+   if(e && e.name==='AbortError')return;
+   showToast('Share failed: ' + (e && e.message ? e.message : 'Error'));
+  }
+  return;
+ }
  if(navigator.share){
   try{
    if(!navigator.canShare || navigator.canShare({files:[_shareFile]})){
@@ -6344,8 +6354,8 @@ function buildReportPdfCanvas(){
 function exportReportPdf(){
  const c=buildReportPdfCanvas();
  const pdf=canvasToPdfBlob(c);
- const a=document.createElement('a'); a.href=URL.createObjectURL(pdf); a.download='Railway_Duty_Report.pdf'; a.click();
- showToast('Duty Report PDF downloaded');
+ rscDownloadBlob(pdf, 'Railway_Duty_Report.pdf', 'Railway Duty Report');
+ if(!rscIsNativeCap()) showToast('Duty Report PDF downloaded');
 }
 function shareReportWhatsApp(){
  const c=buildReportPdfCanvas();
@@ -6524,13 +6534,43 @@ function openShareAppModal(){
  $('share-apk-url').value=useUrl;
  $('share-app-modal').classList.remove('hidden');
 }
-function shareApkWhatsApp(){
+async function shareApkWhatsApp(){
  const u=$('share-apk-url').value.trim(); if(u)localStorage.setItem('rsc_apk_url',u);
- window.open('https://wa.me/?text='+encodeURIComponent('Railway Shift Calendar & OT App download karein: '+u),'_blank');
+ const msg='Railway Shift Calendar & OT App download karein: '+u;
+ if(typeof rscIsNativeCap==='function' && rscIsNativeCap()){
+  const Share = (typeof rscGetCapPlugins==='function' && rscGetCapPlugins().Share) || null;
+  if(Share && typeof Share.share==='function'){
+   try{
+    await Share.share({title:'Railway Shift Calendar', text:msg, url:u, dialogTitle:'Share App Link'});
+    return;
+   }catch(e){ if(e && e.name==='AbortError')return; }
+  }
+ }
+ if(navigator.share){
+  try{ await navigator.share({title:'Railway Shift Calendar', text:msg, url:u}); return; }catch(e){ if(e && e.name==='AbortError')return; }
+ }
+ window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
 }
-function copyApkLink(){
+async function copyApkLink(){
  const u=$('share-apk-url').value.trim(); if(u)localStorage.setItem('rsc_apk_url',u);
- navigator.clipboard?.writeText(u); showToast('APK link copy ho gaya');
+ if(!u){ showToast('Pehle link dalein'); return; }
+ try{
+  if(navigator.clipboard && navigator.clipboard.writeText){
+   await navigator.clipboard.writeText(u);
+   showToast('App link copy ho gaya');
+   return;
+  }
+ }catch(_){}
+ try{
+  const ta=document.createElement('textarea');
+  ta.value=u; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  const ok=document.execCommand('copy');
+  ta.remove();
+  showToast(ok ? 'App link copy ho gaya' : 'Copy nahi hua — manually select karke copy karein');
+ }catch(_){
+  showToast('Copy nahi hua — manually select karke copy karein');
+ }
 }
 const LEAVE_RULES_DATA={
  en:`<div class="space-y-2"><h4 class="font-extrabold text-indigo-900">Main Railway Leave Rules</h4>
@@ -8755,6 +8795,11 @@ function shareTaPdf() {
 }
 
 function printTaForm() {
+  if (rscIsNativeCap()) {
+    if (typeof showToast === 'function') showToast('Opening TA Journal PDF for Save / Print / Share...');
+    if (typeof shareTaPdf === 'function') shareTaPdf();
+    return;
+  }
   document.body.classList.add('printing-ta');
   let st = document.getElementById('ta-landscape-print-style');
   if (!st) {
@@ -9489,6 +9534,132 @@ function printTaForm() {
 </script>
 
 <script>
+/* ---------- Unified Download / Export / Share / Print Helper (Web + Capacitor Android) ---------- */
+function rscIsNativeCap() {
+  try {
+    return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  } catch (_) {
+    return false;
+  }
+}
+function rscGetCapPlugins() {
+  return (window.Capacitor && window.Capacitor.Plugins) || {};
+}
+function rscSanitizeFilename(name, fallback) {
+  const base = String(name || fallback || 'file').replace(/[^a-zA-Z0-9._-]+/g, '_');
+  return base || 'file';
+}
+function rscBlobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = String(reader.result || '');
+      const comma = res.indexOf(',');
+      resolve(comma >= 0 ? res.slice(comma + 1) : res);
+    };
+    reader.onerror = () => reject(reader.error || new Error('FileReader error'));
+    reader.readAsDataURL(blob);
+  });
+}
+async function rscNativeWriteAndShare(file, caption, mode) {
+  const plugins = rscGetCapPlugins();
+  const Filesystem = plugins.Filesystem;
+  const Share = plugins.Share;
+  const safeName = rscSanitizeFilename(file && file.name, 'Railway_Shift_File');
+  const mime = (file && file.type) || 'application/octet-stream';
+
+  if (Filesystem && typeof Filesystem.writeFile === 'function') {
+    const base64 = await rscBlobToBase64(file);
+    if (mode === 'download') {
+      try {
+        await Filesystem.writeFile({
+          path: 'RailwayShiftCalendar/' + safeName,
+          data: base64,
+          directory: 'DOCUMENTS',
+          recursive: true
+        });
+        if (typeof showToast === 'function') showToast('Saved to Documents/RailwayShiftCalendar/' + safeName);
+        return true;
+      } catch (docErr) {
+        console.warn('[RSC Download] DOCUMENTS write failed, falling back to Share sheet:', docErr);
+      }
+    }
+    const cacheRes = await Filesystem.writeFile({
+      path: safeName,
+      data: base64,
+      directory: 'CACHE',
+      recursive: true
+    });
+    const uri = cacheRes && cacheRes.uri ? cacheRes.uri : '';
+    if (Share && typeof Share.share === 'function' && uri) {
+      await Share.share({
+        title: caption || safeName,
+        text: caption || safeName,
+        url: uri,
+        dialogTitle: caption || safeName
+      });
+      return true;
+    }
+    if (typeof showToast === 'function') showToast('File saved in app cache: ' + safeName);
+    return !!uri;
+  }
+
+  // Fallback if @capacitor/filesystem is not installed yet
+  if (navigator.share) {
+    try {
+      const f = file instanceof File ? file : new File([file], safeName, { type: mime });
+      if (!navigator.canShare || navigator.canShare({ files: [f] })) {
+        await navigator.share({ files: [f], title: caption || safeName });
+        return true;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return true;
+    }
+  }
+  if (typeof showToast === 'function') showToast('Native Share/Download plugin missing — rebuild app with @capacitor/filesystem & @capacitor/share');
+  return false;
+}
+async function rscDownloadBlob(blob, filename, caption) {
+  const safeName = rscSanitizeFilename(filename, 'download');
+  const file = blob instanceof File ? blob : new File([blob], safeName, { type: (blob && blob.type) || 'application/octet-stream' });
+  if (rscIsNativeCap()) {
+    try {
+      await rscNativeWriteAndShare(file, caption || safeName, 'download');
+    } catch (e) {
+      console.error('[RSC Download]', e);
+      if (typeof showToast === 'function') showToast('Download failed: ' + (e && e.message ? e.message : 'Error'));
+    }
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = safeName;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+}
+async function rscHandleModalDownload(ev) {
+  if (!rscIsNativeCap()) return true; // Let normal <a download> work on web
+  if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+  if (!_shareFile) return false;
+  try {
+    await rscNativeWriteAndShare(_shareFile, _shareCaption || _shareFile.name, 'download');
+  } catch (e) {
+    console.error('[RSC Modal Download]', e);
+    if (typeof showToast === 'function') showToast('Download failed: ' + (e && e.message ? e.message : 'Error'));
+  }
+  return false;
+}
+async function printOtForm() {
+  if (rscIsNativeCap()) {
+    if (typeof showToast === 'function') showToast('Opening OT Form PDF for Save / Print / Share...');
+    if (typeof shareOtWhatsApp === 'function') await shareOtWhatsApp();
+    return;
+  }
+  window.print();
+}
+
 /* ---------- Capacitor Native Bridge: Push Notifications + Hardware Back Button ---------- */
 (function initCapacitorNativeBridge() {
   function isNativeCap() {
