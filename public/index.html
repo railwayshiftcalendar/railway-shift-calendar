@@ -4941,7 +4941,7 @@ function setLang(l) { LANG = l; try { localStorage.setItem('rsc_lang', l); } cat
   <div class="p-3 overflow-y-auto flex-1 space-y-3">
    <select id="nh-year" onchange="renderNhList()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-bold">
     <option value="2026">2026 (Mumbai Division Open Line)</option>
-    <option value="2027">2027 (Coming Soon)</option>
+    <option value="2027">2027 (Mumbai Division Open Line)</option>
    </select>
    <div id="nh-body" class="space-y-1.5"></div>
   </div>
@@ -6776,11 +6776,25 @@ const NH_2026=[
  ['9','Ganesh Chaturthi','2026-09-14','Monday'],['10',"Mahatma Gandhi's Birthday",'2026-10-02','Friday'],
  ['11','Dussehra (Vijayadashmi)','2026-10-20','Tuesday'],['12','Christmas Day','2026-12-25','Friday']
 ];
+const NH_2027=[
+ ['1','Republic Day','2027-01-26','Tuesday'],
+ ['2','Chatrapati Shivaji Maharaj Jayanti','2027-02-19','Friday'],
+ ['3','Id-ul-Fitr (Ramzan Id)','2027-03-10','Wednesday'],
+ ['4','Holi (Dhulivandan)/Dolyatra','2027-03-22','Monday'],
+ ['5','Gudi Padava/Chaitra Sukladi/Ugadi/Cheti Chand/1st Navratra','2027-04-07','Wednesday'],
+ ['6','Maharashtra Day','2027-05-01','Saturday'],
+ ['7','Budha Purnima','2027-05-20','Thursday'],
+ ['8',"Independence day/Parsi New year's day/Navroj/Id-A-Milad",'2027-08-15','Sunday'],
+ ['9','Ganesh Chaturthi/Vinayak Chaturthi','2027-09-04','Saturday'],
+ ['10',"Mahatma Gandhi's Birthday",'2027-10-02','Saturday'],
+ ['11','Diwali (Deepavali)/ Laxmi Pujan','2027-10-29','Friday'],
+ ['12','Christmas Day','2027-12-25','Saturday']
+];
 function openNhModal(){renderNhList();$('nh-modal').classList.remove('hidden');}
 function renderNhList(){
  const y=$('nh-year').value, b=$('nh-body');
- if(y!=='2026'){b.innerHTML='<div class="p-4 text-center text-xs text-slate-500">2027 ki NH list baad me add hogi.</div>';return;}
- b.innerHTML=NH_2026.map(r=>`<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div><div class="text-xs font-extrabold text-slate-900">${r[0]}. ${r[1]}</div><div class="text-[11px] text-slate-500">${formatDateDDMMYYYY(r[2])} • ${r[3]}</div></div><button onclick="markNhOnCal('${r[2]}','${r[1].replace(/'/g,'')}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold shrink-0">Mark NH</button></div>`).join('');
+ const list = y==='2027' ? NH_2027 : NH_2026;
+ b.innerHTML=list.map(r=>`<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div><div class="text-xs font-extrabold text-slate-900">${r[0]}. ${r[1]}</div><div class="text-[11px] text-slate-500">${formatDateDDMMYYYY(r[2])} • ${r[3]}</div></div><button onclick="markNhOnCal('${r[2]}','${r[1].replace(/'/g,'')}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold shrink-0">Mark NH</button></div>`).join('');
 }
 function markNhOnCal(iso,name){
  appState.entries[iso]={type:'leave_paid',code:'NH',color:'#f97316',rosFrom:'',rosTo:'',actFrom:'',actTo:'',extFrom:'',extTo:'',countedMinutes:0,extraMinutes:0,remark:name};
@@ -9319,11 +9333,17 @@ function printTaForm() {
       `<div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-[11px] text-left"><thead class="bg-slate-100 font-bold text-slate-700"><tr><th class="p-2">Sr</th><th class="p-2">From</th><th class="p-2">To</th><th class="p-2">Payment</th><th class="p-2">Due</th></tr></thead><tbody class="divide-y divide-slate-200">${OT_PERIODS_2026_27.map(r => `<tr><td class="p-2 font-bold">${escH(r[0])}</td><td class="p-2 font-mono">${escH(String(r[1]).replace(/-/g,'/'))}</td><td class="p-2 font-mono">${escH(String(r[2]).replace(/-/g,'/'))}</td><td class="p-2">${escH(r[3])}</td><td class="p-2">${escH(r[4])}</td></tr>`).join('')}</tbody></table></div>`;
   }
 
+  let activeNhYear = '2026';
+  window.switchCombinedNhYear = function (yr) {
+    activeNhYear = yr === '2027' ? '2027' : '2026';
+    renderCombinedNhPane();
+  };
   function renderCombinedNhPane() {
     const el = document.getElementById('otnh-pane-nh');
     if (!el || typeof NH_2026 === 'undefined') return;
-    el.innerHTML = `<div class="text-[11px] font-bold text-slate-500 mb-1">National Holidays 2026</div>` +
-      NH_2026.map(r => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div><div class="text-xs font-extrabold text-slate-900">${escH(r[0])}. ${escH(r[1])}</div><div class="text-[11px] text-slate-500">${escH(fmtDMY(r[2]))} • ${escH(r[3])}</div></div><button type="button" onclick="markNhOnCal('${escH(r[2])}','${escH(String(r[1]).replace(/'/g,''))}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold shrink-0">Mark NH</button></div>`).join('');
+    const list = (activeNhYear === '2027' && typeof NH_2027 !== 'undefined') ? NH_2027 : NH_2026;
+    el.innerHTML = `<div class="flex items-center justify-between gap-2 mb-1.5"><div class="text-[11px] font-bold text-slate-500">National Holidays ${activeNhYear}</div><select id="otnh-nh-year" onchange="switchCombinedNhYear(this.value)" class="border border-slate-300 rounded-lg px-2 py-0.5 text-[11px] font-bold bg-white text-slate-800"><option value="2026"${activeNhYear==='2026'?' selected':''}>2026</option><option value="2027"${activeNhYear==='2027'?' selected':''}>2027</option></select></div>` +
+      list.map(r => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div><div class="text-xs font-extrabold text-slate-900">${escH(r[0])}. ${escH(r[1])}</div><div class="text-[11px] text-slate-500">${escH(fmtDMY(r[2]))} • ${escH(r[3])}</div></div><button type="button" onclick="markNhOnCal('${escH(r[2])}','${escH(String(r[1]).replace(/'/g,''))}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold shrink-0">Mark NH</button></div>`).join('');
   }
 
   window.shareActiveOtNhList = function () {
@@ -9335,11 +9355,13 @@ function printTaForm() {
       const file = new File([pdf], 'OT_Period_List_2026_27.pdf', { type: 'application/pdf' });
       shareFileOrModal(file, canvases[0].toDataURL('image/jpeg', 0.86), 'OT Period List (2026-27)', true);
     } else {
-      const rows = (typeof NH_2026 !== 'undefined' ? NH_2026 : []).map(r => [String(r[0]), String(r[1]), fmtDMY(r[2]), String(r[3])]);
-      const canvases = buildTablePdfCanvases('National Holidays (NH) 2026', 'Railway Shift Calendar — Official NH List', ['Sr', 'Holiday Name', 'Date', 'Day'], [0.08, 0.50, 0.22, 0.20], rows);
+      const yr = activeNhYear === '2027' ? '2027' : '2026';
+      const srcList = (yr === '2027' && typeof NH_2027 !== 'undefined') ? NH_2027 : (typeof NH_2026 !== 'undefined' ? NH_2026 : []);
+      const rows = srcList.map(r => [String(r[0]), String(r[1]), fmtDMY(r[2]), String(r[3])]);
+      const canvases = buildTablePdfCanvases(`National Holidays (NH) ${yr}`, 'Mumbai Division Open Line — Official NH List', ['Sr', 'Holiday Name', 'Date', 'Day'], [0.08, 0.50, 0.22, 0.20], rows);
       const pdf = canvasesToPdfBlob(canvases);
-      const file = new File([pdf], 'National_Holidays_2026.pdf', { type: 'application/pdf' });
-      shareFileOrModal(file, canvases[0].toDataURL('image/jpeg', 0.86), 'National Holidays (NH) 2026', true);
+      const file = new File([pdf], `National_Holidays_${yr}.pdf`, { type: 'application/pdf' });
+      shareFileOrModal(file, canvases[0].toDataURL('image/jpeg', 0.86), `National Holidays (NH) ${yr}`, true);
     }
   };
 
