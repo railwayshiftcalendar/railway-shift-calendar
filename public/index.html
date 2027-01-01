@@ -1831,7 +1831,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       </div>
 
       <!-- PRINTABLE VOUCHER SHEET -->
-      <div class="p-3 sm:p-6 bg-slate-100 overflow-x-auto">
+      <div id="rsc-zoom-wrap-ot" class="p-3 sm:p-6 bg-slate-100 overflow-auto touch-pan-x touch-pan-y" style="-webkit-overflow-scrolling:touch;">
         <div id="printable-ot-area" class="bg-white text-black mx-auto shadow-sm border border-slate-300 p-5 sm:p-7" style="max-width: 210mm; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif;">
 
           <!-- Top Header -->
@@ -2047,7 +2047,8 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       { id: 'p_s1', code: 'M+0-5', label: 'Morning + 0-5', type: 'duty', from: '00:00', to: '05:00', p2From: '08:00', p2To: '16:00', color: '#9333ea' },
       { id: 'p_s2', code: 'G+0-5', label: 'General + 0-5', type: 'duty', from: '00:00', to: '05:00', p2From: '08:00', p2To: '17:00', restMinutes: 60, color: '#c026d3' },
       { id: 'p_s3', code: 'E+0-5', label: 'Evening + 0-5', type: 'duty', from: '00:00', to: '05:00', p2From: '16:00', p2To: '24:00', color: '#7e22ce' },
-      { id: 'p_ne', code: 'N+E', label: 'Night + Evening', type: 'duty', from: '00:00', to: '08:00', p2From: '16:00', p2To: '24:00', color: '#6d28d9' }
+      { id: 'p_ne', code: 'N+E', label: 'Night + Evening', type: 'duty', from: '00:00', to: '08:00', p2From: '16:00', p2To: '24:00', color: '#6d28d9' },
+      { id: 'p_e1016', code: 'E+10-16', label: 'Evening + 10-16', type: 'duty', from: '10:00', to: '16:00', p2From: '16:00', p2To: '24:00', color: '#8b5cf6' }
     ];
 
     let appState = {
@@ -2152,6 +2153,12 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           appState.presets.push({ id: 'p_ne', code: 'N+E', label: 'Night + Evening', type: 'duty', from: '00:00', to: '08:00', p2From: '16:00', p2To: '24:00', color: '#6d28d9' });
         }
         appState.seedV5 = true;
+      }
+      if (!appState.seedV6) {
+        if (!appState.presets.some(x => x.id === 'p_e1016' || x.code === 'E+10-16')) {
+          appState.presets.push({ id: 'p_e1016', code: 'E+10-16', label: 'Evening + 10-16', type: 'duty', from: '10:00', to: '16:00', p2From: '16:00', p2To: '24:00', color: '#8b5cf6' });
+        }
+        appState.seedV6 = true;
       }
       if (!appState.otSettings.startDate || !appState.otSettings.manualPeriod) {
         const p = getFixedOtPeriodForDate(formatDateISO(new Date()));
@@ -2669,7 +2676,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
           } else if (entry.type === 'leave_paid') {
             footerHtml = `<div class="text-[11px] font-bold font-mono" style="color:${color}">${formatMinutesHHMM(mins)} hrs</div>`;
           } else {
-            footerHtml = `<div class="text-[10px] font-semibold text-slate-500 truncate">${entry.type === 'cr' ? esc(entry.crNote || 'CR') : (entry.remark || 'Rest / Off')}</div>`;
+            footerHtml = `<div class="text-[10px] font-semibold text-slate-500 truncate">${entry.type === 'cr' ? esc(getDisplayCrNote(iso, entry)) : (entry.remark || 'Rest / Off')}</div>`;
           }
         }
 
@@ -3682,7 +3689,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
             extFrom: isRestRoster ? (en.actFrom || '') : (extToP2 ? '' : (en.extFrom || en.actFrom || '')),
             extTo: isRestRoster ? (en.actTo || '') : (extToP2 ? '' : (en.extTo || en.actTo || '')),
             total: formatMinutesHHMM(p1Mins),
-            remark: en.remark || en.crNote || ''
+            remark: en.remark || (en.type === 'cr' ? getDisplayCrNote(r.iso, en) : (en.crNote || ''))
           });
           expandedRows.push({
             date: r.ddmmyyyy || '',
@@ -3709,7 +3716,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
             extFrom: sExtF,
             extTo: sExtT,
             total: en ? formatMinutesHHMM(singleMins) : '',
-            remark: en ? (en.remark || en.crNote || '') : ''
+            remark: en ? (en.remark || (en.type === 'cr' ? getDisplayCrNote(r.iso, en) : (en.crNote || ''))) : ''
           });
         }
       });
@@ -4708,6 +4715,34 @@ function clearCr() {
   delete appState.entries[crIso];
   closeCrModal(); refreshAll(); showToast('CR removed');
 }
+function isCrSameOtPeriod(crEntryIso, refDateIso) {
+  if (!crEntryIso || !refDateIso) return false;
+  const s = (typeof appState !== 'undefined' && appState) ? appState.otSettings : null;
+  if (s && s.manualPeriod && s.startDate && s.endDate) {
+    const crIn = crEntryIso >= s.startDate && crEntryIso <= s.endDate;
+    const refIn = refDateIso >= s.startDate && refDateIso <= s.endDate;
+    if (crIn || refIn) return crIn && refIn;
+  }
+  if (typeof getFixedOtPeriodForDate === 'function') {
+    return getFixedOtPeriodForDate(crEntryIso).start === getFixedOtPeriodForDate(refDateIso).start;
+  }
+  return false;
+}
+function formatCrNote(crEntryIso, crDate, crKind, crMinutes) {
+  const prefix = isCrSameOtPeriod(crEntryIso, crDate) ? 'CR of ' : 'CR for ';
+  return prefix + formatDateDDMMYYYY(crDate) + (crKind === 'rest' ? ' (Rest -08:00)' : ' (-' + formatMinutesHHMM(crMinutes) + ')');
+}
+function getDisplayCrNote(entryIso, en) {
+  if (!en) return 'CR';
+  if (en.crDate) {
+    const same = isCrSameOtPeriod(entryIso, en.crDate);
+    if (en.crNote) {
+      return same ? en.crNote.replace(/^CR for /, 'CR of ') : en.crNote.replace(/^CR of /, 'CR for ');
+    }
+    return formatCrNote(entryIso, en.crDate, en.crKind || 'rest', en.crMinutes || 480);
+  }
+  return en.crNote || 'CR';
+}
 function saveCr() {
   const d = document.getElementById('cr-date').value, k = document.getElementById('cr-kind').value;
   if (!crIso) return;
@@ -4718,7 +4753,7 @@ function saveCr() {
   const prev = appState.entries[crIso] || {};
   appState.entries[crIso] = { type: 'cr', code: (crPreset && crPreset.code) || 'CR', color: (crPreset && crPreset.color) || '#0ea5e9',
     rosFrom: '', rosTo: '', actFrom: '', actTo: '', extFrom: '', extTo: '', countedMinutes: 0, extraMinutes: 0, restMinutes: 0,
-    crDate: d, crKind: k, crMinutes: mins, crNote: 'CR for ' + formatDateDDMMYYYY(d) + (k === 'rest' ? ' (Rest -08:00)' : ' (-' + formatMinutesHHMM(mins) + ')'), remark: prev.remark || '' };
+    crDate: d, crKind: k, crMinutes: mins, crNote: formatCrNote(crIso, d, k, mins), remark: prev.remark || '' };
   closeCrModal(); refreshAll(); showToast('CR saved');
 }
 
@@ -5154,7 +5189,7 @@ function renderHomeDashboard(){
      const sh=s=>s.endsWith(':00')?s.slice(0,2):s;
      if(f&&t) tStr=`${sh(f)}-${sh(t)}`;
      if(entry.p2From&&entry.p2To) tStr+=` + ${sh(entry.p2From)}-${sh(entry.p2To)}`;
-    }else if(entry.type==='cr') tStr=entry.crNote||'Compensatory Rest';
+    }else if(entry.type==='cr') tStr=entry.crDate?getDisplayCrNote(iso,entry):(entry.crNote||'Compensatory Rest');
     else if(entry.type==='rest') tStr='Weekly Rest / Off';
     else tStr=entry.code||'Leave';
     tm.textContent=tStr;
@@ -8286,7 +8321,7 @@ Date: ${v.today}`;
         <button type="button" onclick="$('ta-print-modal').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold">Close</button>
       </div>
     </div>
-    <div class="p-3 sm:p-5 bg-slate-100 overflow-x-auto">
+    <div id="rsc-zoom-wrap-ta" class="p-3 sm:p-5 bg-slate-100 overflow-auto touch-pan-x touch-pan-y" style="-webkit-overflow-scrolling:touch;">
       <div id="printable-ta-area" class="bg-white text-black mx-auto shadow-sm border border-slate-300 p-4 sm:p-6" style="max-width:210mm; font-family:'Noto Sans Devanagari','Inter',sans-serif; font-size:10.5px; line-height:1.35;"></div>
     </div>
   </div>
@@ -11105,5 +11140,442 @@ async function confirmDeleteMyAccount() {
   }
 }
 </script>
+
+<style>
+  @media print {
+    #print-preview-modal, #ta-print-modal,
+    #rsc-zoom-wrap-ot, #rsc-zoom-wrap-ta,
+    #printable-ot-area, #printable-ta-area,
+    #rsc-fs-photo-viewer {
+      position: static !important;
+      inset: auto !important;
+      zoom: 1 !important;
+      transform: none !important;
+      background: #fff !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    #rsc-fs-photo-viewer, #rsc-zoom-exit-btn { display: none !important; }
+  }
+  .rsc-photo-zoom-stage {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 950 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: #0f172a !important;
+    overflow: hidden !important;
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+  }
+  .rsc-photo-zoom-target {
+    transform-origin: 0 0 !important;
+    will-change: transform !important;
+    margin: 0 !important;
+  }
+  #rsc-zoom-exit-btn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 990;
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  }
+  #rsc-zoom-exit-btn.hidden { display: none !important; }
+</style>
+<button type="button" id="rsc-zoom-exit-btn" class="hidden no-print" aria-label="Exit zoom">✕</button>
+<div id="rsc-fs-photo-viewer" class="hidden fixed inset-0 z-[960] bg-slate-950/98 overflow-hidden no-print" style="touch-action:none;user-select:none;-webkit-user-select:none;">
+  <img id="rsc-fs-photo-img" alt="Zoom preview" style="transform-origin:0 0;will-change:transform;max-width:none;max-height:none;display:block;background:#fff;" />
+</div>
+<script>
+// === True Photo-Style Full-Screen Pinch-to-Zoom & Pan (No Toolbar) ===
+(function(){
+  const exitBtn = document.getElementById('rsc-zoom-exit-btn');
+  const fsViewer = document.getElementById('rsc-fs-photo-viewer');
+  const fsImg = document.getElementById('rsc-fs-photo-img');
+
+  let activeSession = null;
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+  function mid(t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; }
+
+  function closeActiveSession() {
+    if (!activeSession) return;
+    const s = activeSession;
+    activeSession = null;
+    if (exitBtn) exitBtn.classList.add('hidden');
+    if (s.onClose) s.onClose();
+  }
+  if (exitBtn) exitBtn.addEventListener('click', (e) => { e.stopPropagation(); closeActiveSession(); });
+
+  // Generic smooth photo-zoom engine for any target inside a full-screen stage
+  function createStageController(stage, target, opts) {
+    const minScale = (opts && opts.minScale) || 1;
+    const maxScale = (opts && opts.maxScale) || 5;
+    let scale = 1, tx = 0, ty = 0;
+    let baseW = 0, baseH = 0;
+    let mode = 'idle'; // idle | pinch | pan
+    let startDist = 0, startScale = 1, startMid = { x: 0, y: 0 }, startTx = 0, startTy = 0;
+    let panStartX = 0, panStartY = 0;
+    let lastTap = 0;
+
+    function getVwVh() {
+      return { vw: window.innerWidth, vh: window.innerHeight };
+    }
+
+    function fitMetrics() {
+      const { vw, vh } = getVwVh();
+      if (!baseW || !baseH) {
+        const rect = target.getBoundingClientRect();
+        baseW = rect.width || vw;
+        baseH = rect.height || vh;
+      }
+      // At scale = 1, fit full width if tall PDF, or fit inside screen if image
+      const fitMode = (opts && opts.fit) || 'width';
+      const sFit = fitMode === 'contain'
+        ? Math.min(vw / baseW, vh / baseH)
+        : Math.min(vw / baseW, 1.0);
+      return { vw, vh, sFit };
+    }
+
+    function clampTxTy(s, x, y) {
+      const { vw, vh } = getVwVh();
+      const cw = baseW * s;
+      const ch = baseH * s;
+      let nx = x, ny = y;
+      if (cw <= vw) {
+        nx = (vw - cw) / 2;
+      } else {
+        nx = clamp(x, vw - cw, 0);
+      }
+      if (ch <= vh) {
+        ny = (vh - ch) / 2;
+      } else {
+        ny = clamp(y, vh - ch, 0);
+      }
+      return { x: nx, y: ny };
+    }
+
+    function apply(animate) {
+      target.style.transition = animate ? 'transform 0.22s ease-out' : 'none';
+      target.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+    }
+
+    function resetToFit(animate) {
+      const { vw, vh, sFit } = fitMetrics();
+      scale = sFit;
+      const c = clampTxTy(scale, (vw - baseW * scale) / 2, (opts && opts.fit === 'contain') ? (vh - baseH * scale) / 2 : 0);
+      tx = c.x; ty = c.y;
+      apply(animate);
+    }
+
+    function initGeometry(w, h) {
+      baseW = w; baseH = h;
+      resetToFit(false);
+    }
+
+    function onTouchStart(e) {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        mode = 'pinch';
+        target.style.transition = 'none';
+        startDist = dist(e.touches) || 1;
+        startScale = scale;
+        startMid = mid(e.touches);
+        startTx = tx;
+        startTy = ty;
+      } else if (e.touches.length === 1) {
+        const now = Date.now();
+        const t = e.touches[0];
+        if (now - lastTap < 280) {
+          e.preventDefault();
+          lastTap = 0;
+          const { sFit } = fitMetrics();
+          const targetS = scale > sFit * 1.25 ? sFit : Math.min(maxScale, sFit * 2.5);
+          const ox = (t.clientX - tx) / scale;
+          const oy = (t.clientY - ty) / scale;
+          scale = targetS;
+          const c = clampTxTy(scale, t.clientX - ox * scale, t.clientY - oy * scale);
+          tx = c.x; ty = c.y;
+          apply(true);
+          if (scale <= sFit * 1.02 && opts && opts.exitOnZoomOut) {
+            setTimeout(() => {
+              if (activeSession && activeSession.ctrl === ctrl) closeActiveSession();
+            }, 220);
+          }
+          return;
+        }
+        lastTap = now;
+        mode = 'pan';
+        panStartX = t.clientX;
+        panStartY = t.clientY;
+        startTx = tx;
+        startTy = ty;
+        target.style.transition = 'none';
+      }
+    }
+
+    function onTouchMove(e) {
+      if (mode === 'pinch' && e.touches.length === 2) {
+        e.preventDefault();
+        const { sFit } = fitMetrics();
+        const d = dist(e.touches);
+        const m = mid(e.touches);
+        const rawS = startScale * (d / startDist);
+        const newS = clamp(rawS, sFit * 0.78, sFit * maxScale);
+        const ox = (startMid.x - startTx) / startScale;
+        const oy = (startMid.y - startTy) / startScale;
+        scale = newS;
+        tx = m.x - ox * scale;
+        ty = m.y - oy * scale;
+        apply(false);
+      } else if (mode === 'pan' && e.touches.length === 1) {
+        e.preventDefault();
+        const t = e.touches[0];
+        const c = clampTxTy(scale, startTx + (t.clientX - panStartX), startTy + (t.clientY - panStartY));
+        tx = c.x; ty = c.y;
+        apply(false);
+      }
+    }
+
+    function onTouchEnd(e) {
+      if (e.touches.length === 0) {
+        const { sFit } = fitMetrics();
+        if (scale < sFit * 1.04) {
+          if (opts && opts.exitOnZoomOut) {
+            closeActiveSession();
+            return;
+          }
+          resetToFit(true);
+        } else {
+          const c = clampTxTy(scale, tx, ty);
+          tx = c.x; ty = c.y;
+          apply(true);
+        }
+        mode = 'idle';
+      } else if (e.touches.length === 1 && mode === 'pinch') {
+        mode = 'pan';
+        panStartX = e.touches[0].clientX;
+        panStartY = e.touches[0].clientY;
+        startTx = tx;
+        startTy = ty;
+      }
+    }
+
+    const ctrl = {
+      attach() {
+        stage.addEventListener('touchstart', onTouchStart, { passive: false });
+        stage.addEventListener('touchmove', onTouchMove, { passive: false });
+        stage.addEventListener('touchend', onTouchEnd, { passive: true });
+        stage.addEventListener('touchcancel', onTouchEnd, { passive: true });
+      },
+      detach() {
+        stage.removeEventListener('touchstart', onTouchStart);
+        stage.removeEventListener('touchmove', onTouchMove);
+        stage.removeEventListener('touchend', onTouchEnd);
+        stage.removeEventListener('touchcancel', onTouchEnd);
+      },
+      initGeometry,
+      resetToFit,
+      applyAtPinch(s, m, startD, initScale, initMid, initTx, initTy) {
+        const { sFit } = fitMetrics();
+        scale = clamp(s, sFit * 0.78, sFit * maxScale);
+        startDist = startD; startScale = initScale; startMid = initMid; startTx = initTx; startTy = initTy;
+        const ox = (initMid.x - initTx) / initScale;
+        const oy = (initMid.y - initTy) / initScale;
+        tx = m.x - ox * scale;
+        ty = m.y - oy * scale;
+        mode = 'pinch';
+        apply(false);
+      },
+      getState() { return { scale, tx, ty, baseW, baseH, ...fitMetrics() }; }
+    };
+    return ctrl;
+  }
+
+  // --- Mode 1: Live PDF Sheet Full-Screen Zoom (OT & TA Print Preview) ---
+  function bindLivePdfZoom(modalId, wrapId, targetId) {
+    const setup = () => {
+      const modal = document.getElementById(modalId);
+      const wrap = document.getElementById(wrapId);
+      const target = document.getElementById(targetId);
+      if (!modal || !wrap || !target || wrap.__rscPhotoZoomBound) return;
+      wrap.__rscPhotoZoomBound = true;
+
+      let ctrl = null;
+
+      function enterFullScreen(initialTouches) {
+        if (activeSession) return;
+        // Measure unscaled sheet dimensions cleanly before entering fixed stage
+        target.style.transform = '';
+        target.style.zoom = '';
+        const prevStyle = target.getAttribute('style') || '';
+        const prevWrapStyle = wrap.getAttribute('style') || '';
+        const naturalW = target.scrollWidth || target.offsetWidth || 794;
+        const naturalH = target.scrollHeight || target.offsetHeight || 1123;
+        const scrollTopBefore = wrap.scrollTop || modal.scrollTop || 0;
+
+        // Placeholder prevents layout jump
+        const placeholder = document.createElement('div');
+        placeholder.style.height = (target.offsetHeight || 400) + 'px';
+        wrap.parentNode.insertBefore(placeholder, wrap);
+
+        // Move wrap temporarily to body so parent overflow:hidden / z-index never clips
+        document.body.appendChild(wrap);
+        wrap.classList.add('rsc-photo-zoom-stage');
+        target.classList.add('rsc-photo-zoom-target');
+        target.style.width = naturalW + 'px';
+        target.style.maxWidth = 'none';
+        target.style.minWidth = naturalW + 'px';
+
+        if (exitBtn) exitBtn.classList.remove('hidden');
+
+        ctrl = createStageController(wrap, target, { fit: 'width', maxScale: 5, exitOnZoomOut: true });
+        ctrl.initGeometry(naturalW, naturalH);
+        ctrl.attach();
+
+        if (initialTouches && initialTouches.length === 2) {
+          const st = ctrl.getState();
+          ctrl.applyAtPinch(st.scale, mid(initialTouches), dist(initialTouches) || 1, st.scale, mid(initialTouches), st.tx, st.ty);
+        }
+
+        activeSession = {
+          ctrl,
+          onClose() {
+            ctrl.detach();
+            wrap.classList.remove('rsc-photo-zoom-stage');
+            target.classList.remove('rsc-photo-zoom-target');
+            target.setAttribute('style', prevStyle);
+            wrap.setAttribute('style', prevWrapStyle);
+            placeholder.parentNode.insertBefore(wrap, placeholder);
+            placeholder.remove();
+            modal.scrollTop = scrollTopBefore;
+            ctrl = null;
+          }
+        };
+      }
+
+      // Trigger full-screen photo zoom on 2-finger pinch OR double-tap on the PDF sheet
+      let lastTap = 0;
+      wrap.addEventListener('touchstart', (e) => {
+        if (activeSession) return;
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          enterFullScreen(e.touches);
+        } else if (e.touches.length === 1) {
+          const tag = (e.target && e.target.tagName) || '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON') return;
+          const now = Date.now();
+          if (now - lastTap < 280) {
+            e.preventDefault();
+            lastTap = 0;
+            enterFullScreen(null);
+          } else {
+            lastTap = now;
+          }
+        }
+      }, { passive: false });
+
+      // Reset on modal close
+      const visObs = new MutationObserver(() => {
+        if (modal.classList.contains('hidden') && activeSession && activeSession.ctrl === ctrl) {
+          closeActiveSession();
+        }
+      });
+      visObs.observe(modal, { attributes: true, attributeFilter: ['class'] });
+    };
+    setup();
+    setTimeout(setup, 600);
+  }
+
+  bindLivePdfZoom('print-preview-modal', 'rsc-zoom-wrap-ot', 'printable-ot-area');
+  bindLivePdfZoom('ta-print-modal', 'rsc-zoom-wrap-ta', 'printable-ta-area');
+
+  // --- Mode 2: Share Modal Image Full-Screen Photo Viewer ---
+  function openFsImage(imgSrc, initialTouches) {
+    if (!fsViewer || !fsImg || !imgSrc || activeSession) return;
+    fsImg.src = imgSrc;
+    fsViewer.classList.remove('hidden');
+    if (exitBtn) exitBtn.classList.remove('hidden');
+
+    let ctrl = null;
+    const startCtrl = () => {
+      const w = fsImg.naturalWidth || window.innerWidth;
+      const h = fsImg.naturalHeight || window.innerHeight;
+      fsImg.style.width = w + 'px';
+      fsImg.style.height = h + 'px';
+      ctrl = createStageController(fsViewer, fsImg, { fit: 'contain', maxScale: 6, exitOnZoomOut: false });
+      ctrl.initGeometry(w, h);
+      ctrl.attach();
+      if (initialTouches && initialTouches.length === 2) {
+        const st = ctrl.getState();
+        ctrl.applyAtPinch(st.scale, mid(initialTouches), dist(initialTouches) || 1, st.scale, mid(initialTouches), st.tx, st.ty);
+      }
+      activeSession = {
+        ctrl,
+        onClose() {
+          if (ctrl) ctrl.detach();
+          fsViewer.classList.add('hidden');
+          fsImg.style.transform = '';
+          ctrl = null;
+        }
+      };
+    };
+
+    if (fsImg.complete && fsImg.naturalWidth) startCtrl();
+    else fsImg.onload = startCtrl;
+  }
+
+  // Observe dynamically created #media-share-modal (NO zoom bar!)
+  const msObs = new MutationObserver(() => {
+    const ms = document.getElementById('media-share-modal');
+    if (!ms) return;
+    const oldBar = ms.querySelector('#rsc-ms-zoombar');
+    if (oldBar) oldBar.remove();
+    const img = ms.querySelector('#ms-img');
+    if (img && !img.__rscFsBound) {
+      img.__rscFsBound = true;
+      img.style.cursor = 'zoom-in';
+      const box = img.parentElement || img;
+      // Single tap opens full-screen photo viewer
+      img.addEventListener('click', () => {
+        if (img.src) openFsImage(img.src, null);
+      });
+      // 2-finger pinch immediately opens full-screen photo viewer
+      box.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2 && img.src) {
+          e.preventDefault();
+          openFsImage(img.src, e.touches);
+        }
+      }, { passive: false });
+    }
+  });
+  msObs.observe(document.body, { childList: true, subtree: true });
+
+  // Android back button / Escape closes full-screen zoom first
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && activeSession) closeActiveSession();
+  });
+  window.rscCloseFullScreenZoom = closeActiveSession;
+})();
+</script>
+
 </body>
 </html>
