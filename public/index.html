@@ -59,6 +59,9 @@
   </script>
 
   <style>
+    /* Critical offline fallback: keep hidden modals/drawers hidden if Tailwind CDN fails offline */
+    .hidden { display: none; }
+    [id$="-modal"].hidden, [id$="-drawer"].hidden, [id$="-overlay"].hidden, [id$="-viewer"].hidden, #today-banner.hidden { display: none !important; }
     body {
       font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -629,6 +632,19 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
 </section>
 
     <section id="page-calendar" class="space-y-4">
+      <div id="sp-cal-banner" class="hidden rounded-2xl bg-gradient-to-r from-indigo-50 to-sky-50 border border-indigo-200 px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 shrink-0 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm font-bold"><i class="fa-solid fa-repeat"></i></div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-indigo-950 truncate">Apna Shift Pattern set karein</div>
+            <div class="text-[11px] text-indigo-700 truncate">OT Form ka Roster apne aap bhar jayega</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openShiftPatternModal()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-xs">Set Now</button>
+          <button type="button" onclick="dismissSpBanner()" aria-label="Skip" class="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 text-[11px] font-bold">Skip</button>
+        </div>
+      </div>
       <!-- Compact month navigation (one line) -->
       <div class="flex items-center justify-between gap-1.5">
         <button onclick="changeMonth(-1)" class="w-8 h-8 shrink-0 rounded-lg border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-700 text-xs"><i class="fa-solid fa-chevron-left"></i></button>
@@ -710,6 +726,13 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       </div>
       <div id="ot-section-wrap" class="space-y-5">
       <div id="ot-main" class="space-y-5">
+      <div class="flex items-center justify-end">
+        <button type="button" id="sp-ot-chip" onclick="openShiftPatternModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 text-xs font-extrabold shadow-xs transition">
+          <i class="fa-solid fa-repeat text-indigo-600"></i>
+          <span id="sp-ot-chip-txt">Shift Pattern</span>
+          <i class="fa-solid fa-pen text-[10px] text-indigo-500"></i>
+        </button>
+      </div>
 
       <!-- 14-Day Period & Summary Card -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
@@ -2048,7 +2071,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       { id: 'p_s2', code: 'G+0-5', label: 'General + 0-5', type: 'duty', from: '00:00', to: '05:00', p2From: '08:00', p2To: '17:00', restMinutes: 60, color: '#c026d3' },
       { id: 'p_s3', code: 'E+0-5', label: 'Evening + 0-5', type: 'duty', from: '00:00', to: '05:00', p2From: '16:00', p2To: '24:00', color: '#7e22ce' },
       { id: 'p_ne', code: 'N+E', label: 'Night + Evening', type: 'duty', from: '00:00', to: '08:00', p2From: '16:00', p2To: '24:00', color: '#6d28d9' },
-      { id: 'p_e1016', code: 'E+10-16', label: 'Evening + 10-16', type: 'duty', from: '10:00', to: '16:00', p2From: '16:00', p2To: '24:00', color: '#8b5cf6' }
+      { id: 'p_e1016', code: 'E+10-16', label: 'Evening + 10-16', type: 'duty', from: '16:00', to: '24:00', actFrom: '10:00', actTo: '24:00', extFrom: '10:00', extTo: '16:00', color: '#8b5cf6' }
     ];
 
     let appState = {
@@ -2156,9 +2179,19 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       }
       if (!appState.seedV6) {
         if (!appState.presets.some(x => x.id === 'p_e1016' || x.code === 'E+10-16')) {
-          appState.presets.push({ id: 'p_e1016', code: 'E+10-16', label: 'Evening + 10-16', type: 'duty', from: '10:00', to: '16:00', p2From: '16:00', p2To: '24:00', color: '#8b5cf6' });
+          appState.presets.push({ id: 'p_e1016', code: 'E+10-16', label: 'Evening + 10-16', type: 'duty', from: '16:00', to: '24:00', actFrom: '10:00', actTo: '24:00', extFrom: '10:00', extTo: '16:00', color: '#8b5cf6' });
         }
         appState.seedV6 = true;
+      }
+      if (!appState.seedV7) {
+        const ep = appState.presets.find(x => x.id === 'p_e1016' || x.code === 'E+10-16');
+        if (ep) {
+          ep.from = '16:00'; ep.to = '24:00';
+          ep.actFrom = '10:00'; ep.actTo = '24:00';
+          ep.extFrom = '10:00'; ep.extTo = '16:00';
+          ep.p2From = ''; ep.p2To = '';
+        }
+        appState.seedV7 = true;
       }
       if (!appState.otSettings.startDate || !appState.otSettings.manualPeriod) {
         const p = getFixedOtPeriodForDate(formatDateISO(new Date()));
@@ -2428,11 +2461,11 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       const pat = getEffectiveCyclePattern(rc);
       setTimeout(renderCycleBuilderUI, 0);
       return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
-        <div class="text-xs font-extrabold text-slate-800">My Roster Schedule (OT Form ke liye)</div>
+        <div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-slate-800">My Shift Pattern (OT Form Roster)</span><button type="button" onclick="openShiftPatternModal()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-extrabold"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Easy Setup</button></div>
         <select id="pf-roster-mode" onchange="onProfileRosterModeChange(this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold">
           <option value="auto" ${mode === 'auto' ? 'selected' : ''}>Auto (Jo shift chuno wahi Roster)</option>
           <option value="fixed" ${mode === 'fixed' ? 'selected' : ''}>Fixed Shift (General / Single Shift)</option>
-          <option value="cycle" ${mode === 'cycle' ? 'selected' : ''}>Rotating Cycle (Custom Pattern: M / E / N / G + Rest)</option>
+          <option value="cycle" ${mode === 'cycle' ? 'selected' : ''}>Shift Pattern (M / E / N + Rest)</option>
         </select>
         <div id="pf-roster-fixed-box" class="${mode === 'fixed' ? '' : 'hidden'} space-y-2">
           <div class="flex flex-wrap gap-1">
@@ -2480,6 +2513,7 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
             <span class="text-slate-500 font-semibold">Presets:</span>
             <button type="button" onclick="setCyclePatternValue('6M 1R 6E 1R 6N 1R')" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">6M-1R-6E-1R-6N-1R</button>
             <button type="button" onclick="setCyclePatternValue('6M 1R 6N 2R 6E 1R')" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">6M-1R-6N-2R-6E-1R</button>
+            <button type="button" onclick="setCyclePatternValue('5M 1R 7N 1R 6E 1R')" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">5M-1R-7N-1R-6E-1R</button>
             <button type="button" onclick="setCyclePatternValue('')" class="px-2 py-0.5 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold">Clear</button>
           </div>
           <div id="pf-cycle-preview" class="bg-white/80 border border-slate-200 rounded-lg p-2"></div>
@@ -2789,10 +2823,10 @@ html.dark #home-help-banner{background:linear-gradient(135deg,rgba(49,46,129,0.5
       document.getElementById('drawer-code').value = p.code;
       document.getElementById('drawer-ros-from').value = p.from || '';
       document.getElementById('drawer-ros-to').value = p.to || '';
-      document.getElementById('drawer-act-from').value = p.from || '';
-      document.getElementById('drawer-act-to').value = p.to || '';
-      document.getElementById('drawer-ext-from').value = '';
-      document.getElementById('drawer-ext-to').value = '';
+      document.getElementById('drawer-act-from').value = p.actFrom || p.from || '';
+      document.getElementById('drawer-act-to').value = p.actTo || p.to || '';
+      document.getElementById('drawer-ext-from').value = p.extFrom || '';
+      document.getElementById('drawer-ext-to').value = p.extTo || '';
       document.getElementById('drawer-p2-from').value = p.p2From || '';
       document.getElementById('drawer-p2-to').value = p.p2To || '';
       onDrawerTypeChange();
@@ -4324,12 +4358,25 @@ function renderProfile() {
     const mask = a => a ? 'XXXX XXXX ' + a.slice(-4) : '—';
     $('pf-out').innerHTML = `<div class="flex items-center gap-4">${img}<div><div class="text-xl font-extrabold text-slate-900">${esc(p.name)}</div><div class="text-sm text-slate-500">${esc(p.desig) || ''}</div></div></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${PF.slice(1).map(([k, l]) => `<div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"><div class="text-[11px] font-semibold text-slate-500">${l}</div><div class="text-sm font-bold text-slate-900 break-words">${k === 'aadhaar' ? mask(p.aadhaar) : (esc(p[k]) || '—')}</div></div>`).join('')}</div>
-      <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2.5 text-xs text-indigo-950 font-semibold">${esc(getRosterSummaryText())}</div>
+      <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold text-indigo-600 uppercase tracking-wide">Shift Pattern</div>
+          <div class="text-xs text-indigo-950 font-extrabold truncate">${esc(getRosterSummaryText())}</div>
+        </div>
+        <button type="button" onclick="openShiftPatternModal()" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-xs"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
+      </div>
       <button onclick="profEdit=true;renderProfile()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm"><i class="fa-solid fa-pen-to-square"></i> Edit Profile</button>`;
     return;
   }
   $('pf-out').innerHTML = `<div class="flex items-center gap-4">${img}<label class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold cursor-pointer hover:bg-slate-50"><i class="fa-solid fa-camera"></i> Photo upload<input type="file" accept="image/*" class="hidden" onchange="profPhoto(event)"></label></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${PF.map(([k, l, t]) => `<div><label class="block text-[11px] font-semibold text-slate-600 mb-1">${l}</label><input id="pf-${k}" type="${t || 'text'}" value="${esc(p[k] || (k === 'mobile' && /^\d{10}$/.test(CUR_USER) ? CUR_USER : ''))}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>`).join('')}</div>
+    <div class="bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[10px] font-bold text-indigo-600 uppercase tracking-wide">Shift Pattern</div>
+        <div class="text-xs text-indigo-950 font-extrabold truncate">${esc(getRosterSummaryText())}</div>
+      </div>
+      <button type="button" onclick="openShiftPatternModal()" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold shadow-xs"><i class="fa-solid fa-repeat mr-1"></i>Set Pattern</button>
+    </div>
     <p class="text-[11px] text-slate-500">Aadhaar number yahan save nahi hota — OT form me print ke waqt har baar daalna hoga.</p><div class="flex gap-2"><button onclick="saveProfile()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Save</button>${p.name ? '<button onclick="profPhotoTmp=null;profEdit=false;renderProfile()" class="px-5 py-3 rounded-xl border border-slate-300 font-bold text-sm">Cancel</button>' : ''}</div>`;
 }
 function profPhoto(ev) {
@@ -4872,7 +4919,7 @@ function setLang(l) { LANG = l; try { localStorage.setItem('rsc_lang', l); } cat
    </div>
   </div>
   <div class="space-y-2">
-   <div class="text-[11px] font-extrabold text-slate-400 tracking-wider uppercase px-1">My Roster Schedule</div>
+   <div class="text-[11px] font-extrabold text-slate-400 tracking-wider uppercase px-1">My Shift Pattern</div>
    <div id="settings-roster-wrap" class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2.5"></div>
   </div>
   <div class="space-y-2">
@@ -5269,7 +5316,7 @@ function renderSettingsRosterBox(){
  if(!_settingsRosterEditing){
   w.innerHTML=`<div class="flex items-center justify-between gap-2">
    <div class="text-xs font-bold text-slate-800">${esc(getRosterSummaryText())}</div>
-   <button type="button" onclick="_settingsRosterEditing=true;renderSettingsRosterBox()" class="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-extrabold text-xs"><i class="fa-solid fa-pen-to-square mr-1"></i>Edit</button>
+   <button type="button" onclick="closeSettingsDrawer();openShiftPatternModal()" class="shrink-0 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-xs"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Edit Pattern</button>
   </div>`;
   return;
  }
@@ -10795,6 +10842,7 @@ async function printOtForm() {
     'preset-modal',
     'preset-manager-modal',
     'print-preview-modal',
+    'shift-pattern-modal',
     'ny2027-modal',
     'media-share-modal',
     'share-pdf-modal',
@@ -11653,6 +11701,374 @@ async function confirmDeleteMyAccount() {
   }
   if (document.readyState === 'complete') setTimeout(maybeShowNy2027, 1200);
   else window.addEventListener('load', () => setTimeout(maybeShowNy2027, 1200));
+})();
+</script>
+
+<!-- ==================== 3-STEP SHIFT PATTERN WIZARD MODAL ==================== -->
+<div id="shift-pattern-modal" class="hidden fixed inset-0 z-[910] bg-slate-950/75 p-3 sm:p-5 flex items-center justify-center no-print" onclick="if(event.target===this)closeShiftPatternModal()">
+  <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200">
+    <div class="px-4 py-3 bg-indigo-950 text-white flex items-center justify-between shrink-0">
+      <div>
+        <h3 class="font-extrabold text-sm flex items-center gap-1.5"><i class="fa-solid fa-repeat text-emerald-400"></i> Shift Pattern Setup</h3>
+        <p class="text-[11px] text-indigo-200">Bas 2–3 tap me apna auto roster set karein</p>
+      </div>
+      <button type="button" onclick="closeShiftPatternModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 font-bold">✕</button>
+    </div>
+
+    <div class="p-4 overflow-y-auto space-y-4 flex-1 text-slate-800">
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+        <button type="button" data-sp-mode="cycle" onclick="spSetMode('cycle')" class="py-2 rounded-lg text-[11px] font-extrabold transition">Shift Pattern</button>
+        <button type="button" data-sp-mode="fixed" onclick="spSetMode('fixed')" class="py-2 rounded-lg text-[11px] font-extrabold transition">Fixed Shift</button>
+        <button type="button" data-sp-mode="auto" onclick="spSetMode('auto')" class="py-2 rounded-lg text-[11px] font-extrabold transition">Auto</button>
+      </div>
+
+      <!-- MODE: SHIFT PATTERN (3-Step Wizard) -->
+      <div id="sp-sec-cycle" class="space-y-4">
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold text-slate-800">1. Apna Pattern chuno</div>
+          <div class="grid grid-cols-1 gap-1.5">
+            <button type="button" onclick="spPickPreset('5M 1R 7N 1R 6E 1R')" data-sp-pat="5M 1R 7N 1R 6E 1R" class="sp-pat-btn text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 transition">
+              <div class="text-xs font-extrabold text-slate-900">5M → 1R → 7N → 1R → 6E → 1R</div>
+              <div class="text-[10px] text-slate-500">5 Morning • Rest • 7 Night • Rest • 6 Evening • Rest</div>
+            </button>
+            <button type="button" onclick="spPickPreset('6M 1R 6E 1R 6N 1R')" data-sp-pat="6M 1R 6E 1R 6N 1R" class="sp-pat-btn text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 transition">
+              <div class="text-xs font-extrabold text-slate-900">6M → 1R → 6E → 1R → 6N → 1R</div>
+              <div class="text-[10px] text-slate-500">6 Morning • Rest • 6 Evening • Rest • 6 Night • Rest</div>
+            </button>
+            <button type="button" onclick="spPickPreset('6M 1R 6N 2R 6E 1R')" data-sp-pat="6M 1R 6N 2R 6E 1R" class="sp-pat-btn text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 transition">
+              <div class="text-xs font-extrabold text-slate-900">6M → 1R → 6N → 2R → 6E → 1R</div>
+              <div class="text-[10px] text-slate-500">6 Morning • Rest • 6 Night • 2 Rest • 6 Evening • Rest</div>
+            </button>
+            <button type="button" onclick="spPickPreset('6M 1R 6N 1R 6E 1R')" data-sp-pat="6M 1R 6N 1R 6E 1R" class="sp-pat-btn text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 transition">
+              <div class="text-xs font-extrabold text-slate-900">6M → 1R → 6N → 1R → 6E → 1R</div>
+              <div class="text-[10px] text-slate-500">6 Morning • Rest • 6 Night • Rest • 6 Evening • Rest</div>
+            </button>
+            <button type="button" onclick="spPickPreset('2M 2E 2N 2R')" data-sp-pat="2M 2E 2N 2R" class="sp-pat-btn text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 transition">
+              <div class="text-xs font-extrabold text-slate-900">2M → 2E → 2N → 2R</div>
+              <div class="text-[10px] text-slate-500">Fast Rotation (2 din shift, 2 Rest)</div>
+            </button>
+          </div>
+
+          <details class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+            <summary class="text-[11px] font-bold text-indigo-700 cursor-pointer">Custom Pattern likhna hai? (Advanced)</summary>
+            <input id="sp-custom-pat" type="text" oninput="spOnCustomPattern(this.value)" placeholder="jaise: 6M 1R 4E 1R 6N 2R" class="mt-2 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono uppercase" />
+            <p class="mt-1 text-[10px] text-slate-500">M = Morning, E = Evening, N = Night, G = General, R = Rest</p>
+          </details>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-extrabold text-slate-800">2. Aaj aapki kaunsi shift hai?</div>
+          <div id="sp-today-shift-btns" class="flex flex-wrap gap-1.5"></div>
+          <div id="sp-today-day-wrap" class="space-y-1 hidden">
+            <div class="text-[11px] font-semibold text-slate-600">Aaj is shift ka kaunsa din hai?</div>
+            <div id="sp-today-day-btns" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2 rounded-xl bg-slate-50 border border-slate-200 p-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-800">3. Agle 14 Din ka Preview</span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="spShiftOffset(-1)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[10px] font-extrabold">◀ −1d</button>
+              <button type="button" onclick="spShiftOffset(1)" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[10px] font-extrabold">+1d ▶</button>
+            </div>
+          </div>
+          <div id="sp-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- MODE: FIXED SHIFT -->
+      <div id="sp-sec-fixed" class="hidden space-y-3">
+        <div class="text-xs font-extrabold text-slate-800">Fixed Shift Timing chuno</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="spPickFixed('08:00','17:00')" class="py-2 rounded-xl bg-teal-50 border border-teal-200 text-teal-900 text-xs font-extrabold">General 08–17</button>
+          <button type="button" onclick="spPickFixed('08:00','16:00')" class="py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-extrabold">Morning 08–16</button>
+          <button type="button" onclick="spPickFixed('16:00','24:00')" class="py-2 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs font-extrabold">Evening 16–24</button>
+          <button type="button" onclick="spPickFixed('00:00','08:00')" class="py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-extrabold">Night 00–08</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="block text-[10px] font-bold text-slate-600 mb-1">From</label><input id="sp-fix-from" type="text" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-mono" value="08:00" /></div>
+          <div><label class="block text-[10px] font-bold text-slate-600 mb-1">To</label><input id="sp-fix-to" type="text" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm font-mono" value="17:00" /></div>
+          <div><label class="block text-[10px] font-bold text-slate-600 mb-1">Rest Day</label>
+            <select id="sp-fix-rest" class="w-full rounded-lg border border-slate-300 px-1.5 py-1.5 text-xs font-semibold">
+              <option value="">None</option>
+              <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option>
+              <option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE: AUTO -->
+      <div id="sp-sec-auto" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-4 text-center space-y-1.5">
+        <i class="fa-solid fa-hand-pointer text-2xl text-indigo-500"></i>
+        <div class="text-sm font-extrabold text-slate-900">Auto (Manual Roster)</div>
+        <p class="text-xs text-slate-600">Calendar par jis din jo shift bharoge, OT Form me wahi shift Roster ke roop me aa jayegi.</p>
+      </div>
+    </div>
+
+    <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
+      <button type="button" onclick="closeShiftPatternModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">Cancel</button>
+      <button type="button" onclick="saveShiftPatternWizard()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow">Save Shift Pattern</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const SP_LABELS = { M: 'Morning', E: 'Evening', N: 'Night', G: 'General', R: 'Rest' };
+  const SP_COLORS = {
+    M: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+    E: 'bg-sky-100 text-sky-900 border-sky-200',
+    N: 'bg-indigo-100 text-indigo-900 border-indigo-200',
+    G: 'bg-teal-100 text-teal-900 border-teal-200',
+    R: 'bg-amber-100 text-amber-900 border-amber-200'
+  };
+  let spState = { mode: 'cycle', pattern: '6M 1R 6E 1R 6N 1R', cycleStart: '', selBlockIdx: 0, selDayInBlock: 1 };
+
+  function addDaysIso(iso, delta) {
+    const ms = Date.parse(iso + 'T00:00:00Z') + delta * 86400000;
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+  function todayIso() { return formatDateISO(new Date()); }
+
+  window.updateSpUiIndicators = function() {
+    try {
+      const rc = (typeof appState !== 'undefined' && appState && appState.rosterConfig) ? appState.rosterConfig : { mode: 'auto' };
+      const banner = document.getElementById('sp-cal-banner');
+      if (banner) {
+        const dismissed = localStorage.getItem('rsc_sp_banner_done') === '1';
+        const showBanner = !dismissed && rc.mode !== 'cycle';
+        banner.classList.toggle('hidden', !showBanner);
+      }
+      const chipTxt = document.getElementById('sp-ot-chip-txt');
+      if (chipTxt) {
+        if (rc.mode === 'cycle') {
+          const pat = (typeof getEffectiveCyclePattern === 'function') ? getEffectiveCyclePattern(rc) : (rc.cyclePattern || 'Cycle');
+          chipTxt.textContent = 'Shift Pattern: ' + pat.replace(/\s+/g, '-');
+        } else if (rc.mode === 'fixed') {
+          chipTxt.textContent = 'Roster: Fixed (' + (rc.fixedFrom || '08:00') + '–' + (rc.fixedTo || '17:00') + ')';
+        } else {
+          chipTxt.textContent = 'Shift Pattern: Auto';
+        }
+      }
+    } catch (e) {}
+  };
+
+  window.dismissSpBanner = function() {
+    try { localStorage.setItem('rsc_sp_banner_done', '1'); } catch (e) {}
+    const banner = document.getElementById('sp-cal-banner');
+    if (banner) banner.classList.add('hidden');
+  };
+
+  window.openShiftPatternModal = function() {
+    const rc = (appState && appState.rosterConfig) || { mode: 'cycle' };
+    spState.mode = rc.mode === 'fixed' ? 'fixed' : (rc.mode === 'auto' ? 'auto' : 'cycle');
+    spState.pattern = (typeof getEffectiveCyclePattern === 'function') ? getEffectiveCyclePattern(rc) : '6M 1R 6E 1R 6N 1R';
+    spState.cycleStart = rc.cycleStart || todayIso();
+
+    const customInp = document.getElementById('sp-custom-pat');
+    if (customInp) customInp.value = spState.pattern;
+    if (document.getElementById('sp-fix-from')) document.getElementById('sp-fix-from').value = rc.fixedFrom || '08:00';
+    if (document.getElementById('sp-fix-to')) document.getElementById('sp-fix-to').value = rc.fixedTo || '17:00';
+    if (document.getElementById('sp-fix-rest')) document.getElementById('sp-fix-rest').value = rc.restDay !== undefined && rc.restDay !== null ? String(rc.restDay) : '0';
+
+    syncBlockFromCycleStart();
+    spSetMode(spState.mode);
+    document.getElementById('shift-pattern-modal')?.classList.remove('hidden');
+  };
+
+  window.closeShiftPatternModal = function() {
+    document.getElementById('shift-pattern-modal')?.classList.add('hidden');
+  };
+
+  window.spSetMode = function(mode) {
+    spState.mode = mode;
+    document.querySelectorAll('[data-sp-mode]').forEach(btn => {
+      const active = btn.dataset.spMode === mode;
+      btn.className = active
+        ? 'py-2 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white shadow-xs transition'
+        : 'py-2 rounded-lg text-[11px] font-extrabold text-slate-600 hover:text-slate-900 transition';
+    });
+    document.getElementById('sp-sec-cycle')?.classList.toggle('hidden', mode !== 'cycle');
+    document.getElementById('sp-sec-fixed')?.classList.toggle('hidden', mode !== 'fixed');
+    document.getElementById('sp-sec-auto')?.classList.toggle('hidden', mode !== 'auto');
+    if (mode === 'cycle') renderSpCycleUi();
+  };
+
+  window.spPickFixed = function(f, t) {
+    if (document.getElementById('sp-fix-from')) document.getElementById('sp-fix-from').value = f;
+    if (document.getElementById('sp-fix-to')) document.getElementById('sp-fix-to').value = t;
+  };
+
+  window.spPickPreset = function(pat) {
+    spState.pattern = pat;
+    const inp = document.getElementById('sp-custom-pat');
+    if (inp) inp.value = pat;
+    spState.selBlockIdx = 0;
+    spState.selDayInBlock = 1;
+    recalcCycleStartFromSelection();
+    renderSpCycleUi();
+  };
+
+  window.spOnCustomPattern = function(val) {
+    const clean = String(val || '').toUpperCase().replace(/[^0-9MENGR\s]/g, '').trim();
+    if (!parseCycleBlocks(clean).length) return;
+    spState.pattern = clean;
+    spState.selBlockIdx = 0;
+    spState.selDayInBlock = 1;
+    recalcCycleStartFromSelection();
+    renderSpCycleUi();
+  };
+
+  function getBlocks() {
+    const b = (typeof parseCycleBlocks === 'function') ? parseCycleBlocks(spState.pattern) : [];
+    return b.length ? b : [{ code: 'M', count: 6 }, { code: 'R', count: 1 }, { code: 'E', count: 6 }, { code: 'R', count: 1 }, { code: 'N', count: 6 }, { code: 'R', count: 1 }];
+  }
+
+  function recalcCycleStartFromSelection() {
+    const blocks = getBlocks();
+    let offset = 0;
+    for (let i = 0; i < spState.selBlockIdx && i < blocks.length; i++) offset += blocks[i].count;
+    offset += Math.max(0, (spState.selDayInBlock || 1) - 1);
+    spState.cycleStart = addDaysIso(todayIso(), -offset);
+  }
+
+  function syncBlockFromCycleStart() {
+    const blocks = getBlocks();
+    const totalLen = blocks.reduce((a, b) => a + b.count, 0);
+    if (!totalLen || !spState.cycleStart) { spState.selBlockIdx = 0; spState.selDayInBlock = 1; recalcCycleStartFromSelection(); return; }
+    const diff = Math.round((Date.parse(todayIso() + 'T00:00:00Z') - Date.parse(spState.cycleStart + 'T00:00:00Z')) / 86400000);
+    let pos = ((diff % totalLen) + totalLen) % totalLen;
+    for (let i = 0; i < blocks.length; i++) {
+      if (pos < blocks[i].count) {
+        spState.selBlockIdx = i;
+        spState.selDayInBlock = pos + 1;
+        return;
+      }
+      pos -= blocks[i].count;
+    }
+    spState.selBlockIdx = 0;
+    spState.selDayInBlock = 1;
+  }
+
+  window.spPickTodayBlock = function(idx) {
+    spState.selBlockIdx = idx;
+    spState.selDayInBlock = 1;
+    recalcCycleStartFromSelection();
+    renderSpCycleUi();
+  };
+
+  window.spPickTodayDay = function(d) {
+    spState.selDayInBlock = d;
+    recalcCycleStartFromSelection();
+    renderSpCycleUi();
+  };
+
+  window.spShiftOffset = function(delta) {
+    spState.cycleStart = addDaysIso(spState.cycleStart || todayIso(), delta);
+    syncBlockFromCycleStart();
+    renderSpCycleUi();
+  };
+
+  function renderSpCycleUi() {
+    // Highlight preset card
+    document.querySelectorAll('.sp-pat-btn').forEach(btn => {
+      const match = btn.dataset.spPat === spState.pattern;
+      btn.className = match
+        ? 'sp-pat-btn text-left px-3 py-2 rounded-xl border-2 border-indigo-600 bg-indigo-50 transition'
+        : 'sp-pat-btn text-left px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 transition';
+    });
+
+    const blocks = getBlocks();
+    const sWrap = document.getElementById('sp-today-shift-btns');
+    if (sWrap) {
+      sWrap.innerHTML = blocks.map((b, i) => {
+        const active = i === spState.selBlockIdx;
+        const lbl = b.code === 'R' ? 'Rest' : `${SP_LABELS[b.code] || b.code} (${b.count}d)`;
+        return `<button type="button" onclick="spPickTodayBlock(${i})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : (SP_COLORS[b.code] || 'bg-slate-100 text-slate-800 border-slate-200')}">${lbl}</button>`;
+      }).join('');
+    }
+
+    const curBlock = blocks[spState.selBlockIdx] || blocks[0];
+    const dWrap = document.getElementById('sp-today-day-wrap');
+    const dBtns = document.getElementById('sp-today-day-btns');
+    if (dWrap && dBtns && curBlock) {
+      dWrap.classList.toggle('hidden', curBlock.count <= 1);
+      if (curBlock.count > 1) {
+        dBtns.innerHTML = Array.from({ length: Math.min(curBlock.count, 14) }, (_, idx) => {
+          const day = idx + 1;
+          const active = day === spState.selDayInBlock;
+          return `<button type="button" onclick="spPickTodayDay(${day})" class="min-w-[44px] px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border transition ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">Day ${day}</button>`;
+        }).join('');
+      }
+    }
+
+    // 14-day live preview
+    const grid = document.getElementById('sp-preview-grid');
+    if (grid) {
+      const seq = [];
+      blocks.forEach(b => { for (let i = 0; i < b.count; i++) seq.push(b.code); });
+      const base = todayIso();
+      let html = '';
+      for (let i = 0; i < 14; i++) {
+        const iso = addDaysIso(base, i);
+        const diff = Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse((spState.cycleStart || base) + 'T00:00:00Z')) / 86400000);
+        const code = seq[((diff % seq.length) + seq.length) % seq.length] || 'M';
+        const dObj = new Date(iso + 'T00:00:00');
+        const dd = String(dObj.getDate()).padStart(2, '0');
+        const mon = dObj.toLocaleDateString('en-IN', { month: 'short' });
+        const wd = dObj.toLocaleDateString('en-IN', { weekday: 'short' });
+        const cls = SP_COLORS[code] || 'bg-slate-100 text-slate-800 border-slate-200';
+        html += `<div class="rounded-lg border px-2 py-1 text-[10px] flex items-center justify-between gap-1 ${cls} ${i === 0 ? 'ring-2 ring-indigo-500' : ''}">
+          <span class="font-bold truncate">${i === 0 ? 'Aaj' : (dd + ' ' + mon + ' ' + wd)}</span>
+          <span class="font-extrabold shrink-0">${code === 'R' ? 'REST' : code}</span>
+        </div>`;
+      }
+      grid.innerHTML = html;
+    }
+  }
+
+  window.saveShiftPatternWizard = function() {
+    const prev = appState.rosterConfig || {};
+    if (spState.mode === 'cycle') {
+      const clean = (spState.pattern || '6M 1R 6E 1R 6N 1R').toUpperCase().trim();
+      appState.rosterConfig = {
+        ...prev,
+        mode: 'cycle',
+        cyclePattern: clean,
+        cycleStart: spState.cycleStart || todayIso()
+      };
+    } else if (spState.mode === 'fixed') {
+      appState.rosterConfig = {
+        ...prev,
+        mode: 'fixed',
+        fixedFrom: (document.getElementById('sp-fix-from')?.value || '08:00').trim(),
+        fixedTo: (document.getElementById('sp-fix-to')?.value || '17:00').trim(),
+        restDay: document.getElementById('sp-fix-rest')?.value ?? '0'
+      };
+    } else {
+      appState.rosterConfig = { ...prev, mode: 'auto' };
+    }
+    try { localStorage.setItem('rsc_sp_banner_done', '1'); } catch (e) {}
+    if (typeof refreshAll === 'function') refreshAll();
+    else { if (typeof saveState === 'function') saveState(); }
+    if (typeof renderSettingsRosterBox === 'function') renderSettingsRosterBox();
+    if (typeof renderProfile === 'function') renderProfile();
+    window.updateSpUiIndicators();
+    closeShiftPatternModal();
+    if (typeof showToast === 'function') showToast('Shift Pattern save ho gaya!');
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const el = document.getElementById('shift-pattern-modal');
+      if (el && !el.classList.contains('hidden')) closeShiftPatternModal();
+    }
+  });
+
+  if (document.readyState === 'complete') setTimeout(window.updateSpUiIndicators, 250);
+  else window.addEventListener('load', () => setTimeout(window.updateSpUiIndicators, 250));
 })();
 </script>
 </body>
